@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\BeritaCategoryController as AdminBeritaCategoryController;
+use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\Admin\ReadingLogController as AdminReadingLogController
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +33,11 @@ Route::prefix('katalog')->name('katalog.')->group(function () {
 
 // Shortcut route for reading
 Route::get('/baca/{book}', [KatalogController::class, 'baca'])->name('baca.show');
+
+Route::prefix('berita')->name('berita.')->group(function () {
+    Route::get('/', [BeritaController::class, 'index'])->name('index');
+    Route::get('/{berita:slug}', [BeritaController::class, 'show'])->name('show');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +69,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     // 2. Manajemen Buku (CRUD)
     Route::resource('books', AdminBookController::class);
+
+    // 2b. Management Berita & Kategori Berita (CRUD)
+    Route::resource('berita', AdminBeritaController::class)->parameters(['berita' => 'berita']);
+    Route::resource('berita-categories', AdminBeritaCategoryController::class)
+        ->except(['create', 'show', 'edit'])
+        ->parameters(['berita-categories' => 'beritaCategory']);
 
     // 3. Manajemen User (CRUD)
     Route::post('users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle_status');

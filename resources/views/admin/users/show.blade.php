@@ -82,7 +82,7 @@
 
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
         <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Total Sesi Membaca</span>
-        <h4 class="text-2xl font-black text-slate-800 mt-1">{{ $user->readingLogs->count() }} Sesi</h4>
+        <h4 class="text-2xl font-black text-slate-800 mt-1">{{ $user->reading_logs_count }} Sesi</h4>
         <p class="text-[11px] text-slate-500 mt-0.5">Frekuensi interaksi baca</p>
       </div>
 
@@ -102,7 +102,7 @@
         <p class="text-xs text-slate-400">Daftar publikasi statistik yang dibaca oleh pengguna ini.</p>
       </div>
       <span class="text-xs font-bold text-blue-700">
-        {{ $user->readingLogs->count() }} Riwayat
+        {{ $user->reading_logs_count }} Riwayat
       </span>
     </div>
 

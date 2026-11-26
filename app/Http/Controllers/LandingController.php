@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Berita;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\View\View;
@@ -9,19 +10,41 @@ use Illuminate\View\View;
 class LandingController extends Controller
 {
     /**
-     * Display the landing homepage with dynamic books and categories.
+     * Display the landing page with statistics, featured books, and latest published news.
      */
     public function index(): View
     {
         $featuredBooks = Book::with('category')
+            ->published()
             ->latest()
-            ->take(10)
+            ->take(8)
             ->get();
 
-        $categories = Category::withCount('books')->get();
-        $totalBooks = Book::count();
-        $totalCategories = Category::count();
+        $categories = Category::withCount([
+            'books' => fn ($query) => $query->where('status', 'published'),
+        ])->get();
 
-        return view('welcome', compact('featuredBooks', 'categories', 'totalBooks', 'totalCategories'));
+        $totalBooks = Book::published()->count();
+        $totalCategories = Category::count();
+        $bookRecomended = Book::published()
+            ->orderByDesc('views_count')
+            ->take(1)
+            ->get();
+
+        $latestBeritas = Berita::with('category')
+            ->published()
+            ->orderByDesc('tanggal_kegiatan')
+            ->orderByDesc('id')
+            ->take(3)
+            ->get();
+
+        return view('welcome', compact(
+            'featuredBooks',
+            'categories',
+            'totalBooks',
+            'totalCategories',
+            'bookRecomended',
+            'latestBeritas'
+        ));
     }
 }

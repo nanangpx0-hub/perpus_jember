@@ -172,6 +172,14 @@ class Book extends Model
     }
 
     /**
+     * Scope for published books only.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'published');
+    }
+
+    /**
      * Scope for status filter.
      */
     public function scopeFilterStatus(Builder $query, ?string $status): Builder

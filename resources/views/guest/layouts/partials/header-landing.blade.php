@@ -23,9 +23,10 @@
       <a class="nav-link text-sm font-semibold transition {{ request()->routeIs('katalog.*') ? 'text-[#1565c0] font-bold border-b-2 border-[#1565c0] pb-1' : 'text-[#304461] hover:text-[#1565c0]' }}" href="{{ route('katalog.index') }}">
         Daftar Katalog
       </a> 
-      <a class="nav-link text-sm font-semibold transition text-[#304461] hover:text-[#1565c0]" href="{{ route('katalog.index') }}">
-        Koleksi Buku
+      <a class="nav-link text-sm font-semibold transition {{ request()->routeIs('berita.*') ? 'text-[#1565c0] font-bold border-b-2 border-[#1565c0] pb-1' : 'text-[#304461] hover:text-[#1565c0]' }}" href="{{ route('berita.index') }}">
+        Berita dan Kegiatan
       </a> 
+
       <a class="nav-link text-sm font-semibold transition text-[#304461] hover:text-[#1565c0]" href="{{ route('home') }}#tentang">
         Tentang Kami
       </a>
@@ -58,9 +59,10 @@
       <a class="py-2 font-medium {{ request()->routeIs('katalog.*') ? 'text-[#1565c0] font-bold' : 'text-slate-700' }}" href="{{ route('katalog.index') }}">
         Daftar Katalog
       </a>
-      <a class="py-2 font-medium text-slate-700" href="{{ route('katalog.index') }}">
-        Koleksi Buku
+      <a class="py-2 font-medium {{ request()->routeIs('berita.*') ? 'text-[#1565c0] font-bold' : 'text-slate-700' }}" href="{{ route('berita.index') }}">
+        Berita dan Kegiatan
       </a>
+
       <a class="py-2 font-medium text-slate-700" href="{{ route('home') }}#tentang">
         Tentang Kami
       </a>

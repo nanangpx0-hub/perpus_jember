@@ -21,8 +21,11 @@ class CategoryController extends Controller
         $query = Category::withCount('books');
 
         if (! empty($search)) {
-            $query->where('name', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%");
+            $term = trim($search);
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('description', 'like', "%{$term}%");
+            });
         }
 
         $categories = $query->orderBy('name')->get();

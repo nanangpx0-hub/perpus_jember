@@ -2,6 +2,7 @@
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Favorite;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -158,6 +159,33 @@ test('admin can access reading logs and reports', function () {
     $csvResponse = $this->actingAs($this->admin)->get(route('admin.reports.export_csv'));
     $csvResponse->assertStatus(200);
     expect($csvResponse->headers->get('content-type'))->toContain('text/csv');
+
+    $todayReports = $this->actingAs($this->admin)->get(route('admin.reports.index', ['period' => 'hari_ini']));
+    $todayReports->assertStatus(200);
+
+    $printReports = $this->actingAs($this->admin)->get(route('admin.reports.print', ['period' => 'hari_ini']));
+    $printReports->assertStatus(200);
+});
+
+test('admin favorites page works with favorited books', function () {
+    $book = Book::create([
+        'file_cover' => 'assets/images/cover-buku1.jpg',
+        'file_books' => 'assets/file/pdf/file1.pdf',
+        'name' => 'Buku Favorit Pengujian',
+        'published_year' => 2026,
+        'describe' => 'Deskripsi buku favorit',
+        'category_id' => $this->category->id,
+        'status' => 'published',
+    ]);
+
+    Favorite::create([
+        'user_id' => $this->admin->id,
+        'book_id' => $book->id,
+    ]);
+
+    $response = $this->actingAs($this->admin)->get(route('admin.favorites.index'));
+    $response->assertStatus(200);
+    $response->assertSee('Buku Favorit Pengujian');
 });
 
 test('admin can update settings', function () {

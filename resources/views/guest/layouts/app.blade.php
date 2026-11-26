@@ -25,6 +25,12 @@
     </main>
 
     <footer id="tentang" class="canva-footer mt-12" style="background: rgb(8, 43, 98); color: rgb(214, 232, 250);">
+      @php
+        $siteAddress = \App\Models\Setting::get('contact_address', 'Jl. Kartini No. 19, Kepatihan, Kec. Kaliwates, Kabupaten Jember, Jawa Timur 68131');
+        $sitePhone = \App\Models\Setting::get('contact_phone', '(0331) 487532');
+        $siteEmail = \App\Models\Setting::get('contact_email', 'bps3509@bps.go.id');
+        $siteHours = \App\Models\Setting::get('service_hours', 'Senin – Kamis: 08.00 – 15.30 WIB | Jumat: 08.00 – 15.00 WIB');
+      @endphp
       <div class="site-width grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr_1fr]">
         <section>
           <div class="flex items-center gap-3">
@@ -46,7 +52,8 @@
           <div class="mt-4 grid gap-2.5 text-xs text-blue-100">
             <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
             <a href="{{ route('katalog.index') }}" class="hover:text-white transition font-semibold text-yellow-300">Daftar Katalog</a>
-            <a href="{{ route('katalog.index') }}#kategori" class="hover:text-white transition">Kategori Publikasi</a>
+            <a href="{{ route('berita.index') }}" class="hover:text-white transition">Berita & Kegiatan</a>
+            <a href="{{ route('home') }}#koleksi" class="hover:text-white transition">Kategori Publikasi</a>
             <a href="#tentang" class="hover:text-white transition">Tentang BPS</a>
             <a href="{{ route('admin.dashboard') }}" class="text-yellow-300 font-bold hover:underline">Portal Admin</a>
           </div>
@@ -67,27 +74,23 @@
           <div class="mt-4 grid gap-2 text-xs text-blue-100">
             <span class="flex items-start gap-1.5">
               <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 mt-0.5 text-yellow-400"></i>
-              <span>Jl. Kartini No. 19, Kepatihan, Kec. Kaliwates, Kabupaten Jember, Jawa Timur 68131</span>
+              <span>{{ $siteAddress }}</span>
             </span>
             <span class="flex items-center gap-1.5 mt-1">
               <i data-lucide="phone" class="h-3.5 w-3.5 shrink-0 text-yellow-400"></i>
-              <span>(0331) 487532</span>
+              <span>{{ $sitePhone }}</span>
             </span>
             <span class="flex items-center gap-1.5">
               <i data-lucide="mail" class="h-3.5 w-3.5 shrink-0 text-yellow-400"></i>
-              <span>bps3509@bps.go.id</span>
+              <span>{{ $siteEmail }}</span>
             </span>
           </div>
         </section>
 
         <section>
           <h3 class="text-sm font-bold text-white uppercase tracking-wider">Jam Pelayanan</h3>
-          <div class="mt-4 grid gap-2 text-xs text-blue-100">
-            <span class="font-medium text-white">Senin – Kamis:</span>
-            <span>08.00 – 15.30 WIB</span>
-            <span class="font-medium text-white mt-1">Jumat:</span>
-            <span>08.00 – 15.00 WIB</span>
-            <span class="text-[11px] text-blue-300 mt-1">Sabtu, Minggu & Hari Libur Nasional Tutup</span>
+          <div class="mt-4 grid gap-2 text-xs text-blue-100 leading-relaxed">
+            <span>{{ $siteHours }}</span>
           </div>
         </section>
       </div>
@@ -158,7 +161,7 @@
 
           <button 
             type="submit" 
-            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#082b62] py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-blue-900 transition active:scale-98"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#082b62] py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-blue-900 transition active:scale-[0.98]"
           >
             <i data-lucide="log-in" class="h-4 w-4"></i>
             <span>Masuk ke Dashboard Admin</span>

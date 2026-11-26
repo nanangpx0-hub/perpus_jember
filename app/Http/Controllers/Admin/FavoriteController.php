@@ -21,9 +21,9 @@ class FavoriteController extends Controller
         $selectedCategory = $request->query('category_id');
 
         // 1. Books ranked by favorites count
-        $booksQuery = Book::with('category')
-            ->withCount('favorites')
-            ->having('favorites_count', '>', 0);
+        $booksQuery = Book::has('favorites')
+            ->with('category')
+            ->withCount('favorites');
 
         if (! empty($search)) {
             $term = trim($search);

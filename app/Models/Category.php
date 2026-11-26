@@ -31,16 +31,29 @@ class Category extends Model
     ];
 
     /**
-     * Boot function to automatically generate slug.
+     * Boot function to automatically generate unique slug.
      */
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::saving(function ($category) {
-            if (empty($category->slug)) {
-                $category->slug = Str::slug($category->name);
+        static::saving(function (Category $category) {
+            $source = ! empty($category->slug) ? $category->slug : $category->name;
+            $base = Str::slug($source) ?: 'kategori';
+            $candidate = $base;
+            $suffix = 2;
+
+            while (
+                static::query()
+                    ->when($category->exists, fn ($q) => $q->where('id', '!=', $category->id))
+                    ->where('slug', $candidate)
+                    ->exists()
+            ) {
+                $candidate = $base.'-'.$suffix;
+                $suffix++;
             }
+
+            $category->slug = $candidate;
         });
     }
 

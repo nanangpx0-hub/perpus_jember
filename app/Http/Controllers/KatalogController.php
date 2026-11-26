@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class KatalogController extends Controller
 {
     /**
-     * Display the catalog list with search and filters.
+     * Display the published catalog list with search and filters.
      */
     public function index(Request $request): View
     {
@@ -22,6 +22,7 @@ class KatalogController extends Controller
         $sort = $request->query('sort', 'terbaru');
 
         $query = Book::with('category')
+            ->published()
             ->search($search)
             ->filterCategory($selectedCategory)
             ->filterYear($selectedYear);
@@ -43,8 +44,11 @@ class KatalogController extends Controller
         }
 
         $books = $query->paginate(12)->withQueryString();
-        $categories = Category::withCount('books')->get();
-        $years = Book::select('published_year')
+        $categories = Category::withCount([
+            'books' => fn ($q) => $q->where('status', 'published'),
+        ])->get();
+        $years = Book::published()
+            ->select('published_year')
             ->distinct()
             ->orderBy('published_year', 'desc')
             ->pluck('published_year');
@@ -53,10 +57,12 @@ class KatalogController extends Controller
     }
 
     /**
-     * Display a single book detail.
+     * Display a single published book detail.
      */
     public function show(Request $request, Book $book): View|JsonResponse
     {
+        abort_if($book->status !== 'published', 404);
+
         $book->load('category');
 
         if ($request->wantsJson()) {
@@ -64,6 +70,7 @@ class KatalogController extends Controller
         }
 
         $relatedBooks = Book::with('category')
+            ->published()
             ->where('category_id', $book->category_id)
             ->where('id', '!=', $book->id)
             ->latest()
@@ -78,6 +85,8 @@ class KatalogController extends Controller
      */
     public function baca(Request $request, Book $book): View
     {
+        abort_if($book->status !== 'published', 404);
+
         $book->load('category');
 
         // Increment view count
@@ -98,6 +107,7 @@ class KatalogController extends Controller
         }
 
         $relatedBooks = Book::with('category')
+            ->published()
             ->where('category_id', $book->category_id)
             ->where('id', '!=', $book->id)
             ->latest()
@@ -112,6 +122,8 @@ class KatalogController extends Controller
      */
     public function apiDetail(Book $book): JsonResponse
     {
+        abort_if($book->status !== 'published', 404);
+
         $book->load('category');
 
         return response()->json([

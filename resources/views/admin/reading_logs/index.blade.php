@@ -100,7 +100,7 @@
           <i data-lucide="filter" class="h-4 w-4"></i>
         </button>
 
-        @if(!empty($search) || ($selectedBook && $selectedBook !== 'all') || ($selectedUser && $selectedUser !== 'all') || ($selectedPeriod && $selectedPeriod !== 'all'))
+        @if(!empty($search) || ($selectedBook && $selectedBook !== 'all') || ($selectedUser && $selectedUser !== 'all') || ($selectedPeriod && $selectedPeriod !== 'all') || !empty($startDate) || !empty($endDate))
           <a 
             href="{{ route('admin.reading_logs.index') }}" 
             class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-slate-600 hover:bg-slate-100 transition shrink-0"

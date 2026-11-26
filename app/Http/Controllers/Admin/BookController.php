@@ -87,7 +87,7 @@ class BookController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'describe' => ['required', 'string'],
             'status' => ['required', 'in:published,draft'],
-            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:4096'],
+            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'file_book' => ['nullable', 'file', 'mimes:pdf', 'max:51200'], // max 50MB
         ], [
             'name.required' => 'Judul buku wajib diisi.',
@@ -105,7 +105,8 @@ class BookController extends Controller
             if (! File::isDirectory($coverDir)) {
                 File::makeDirectory($coverDir, 0755, true);
             }
-            $coverFileName = time().'_'.uniqid().'.'.$request->file('cover')->getClientOriginalExtension();
+            $coverExt = $request->file('cover')->extension() ?: 'jpg';
+            $coverFileName = time().'_'.uniqid().'.'.$coverExt;
             $request->file('cover')->move($coverDir, $coverFileName);
             $coverPath = 'uploads/covers/'.$coverFileName;
         }
@@ -116,7 +117,7 @@ class BookController extends Controller
             if (! File::isDirectory($pdfDir)) {
                 File::makeDirectory($pdfDir, 0755, true);
             }
-            $pdfFileName = time().'_'.uniqid().'.'.$request->file('file_book')->getClientOriginalExtension();
+            $pdfFileName = time().'_'.uniqid().'.pdf';
             $request->file('file_book')->move($pdfDir, $pdfFileName);
             $pdfPath = 'uploads/books/'.$pdfFileName;
         }
@@ -194,7 +195,7 @@ class BookController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'describe' => ['required', 'string'],
             'status' => ['required', 'in:published,draft'],
-            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:4096'],
+            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'file_book' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
         ], [
             'name.required' => 'Judul buku wajib diisi.',
@@ -214,23 +215,28 @@ class BookController extends Controller
         $book->status = $validated['status'];
 
         if ($request->hasFile('cover')) {
+            $oldCover = $book->file_cover;
             $coverDir = public_path('uploads/covers');
             if (! File::isDirectory($coverDir)) {
                 File::makeDirectory($coverDir, 0755, true);
             }
-            $coverFileName = time().'_'.uniqid().'.'.$request->file('cover')->getClientOriginalExtension();
+            $coverExt = $request->file('cover')->extension() ?: 'jpg';
+            $coverFileName = time().'_'.uniqid().'.'.$coverExt;
             $request->file('cover')->move($coverDir, $coverFileName);
             $book->file_cover = 'uploads/covers/'.$coverFileName;
+            $this->deleteBookFileIfUnused($oldCover, 'file_cover', $book->id);
         }
 
         if ($request->hasFile('file_book')) {
+            $oldPdf = $book->file_books;
             $pdfDir = public_path('uploads/books');
             if (! File::isDirectory($pdfDir)) {
                 File::makeDirectory($pdfDir, 0755, true);
             }
-            $pdfFileName = time().'_'.uniqid().'.'.$request->file('file_book')->getClientOriginalExtension();
+            $pdfFileName = time().'_'.uniqid().'.pdf';
             $request->file('file_book')->move($pdfDir, $pdfFileName);
             $book->file_books = 'uploads/books/'.$pdfFileName;
+            $this->deleteBookFileIfUnused($oldPdf, 'file_books', $book->id);
         }
 
         $book->save();
@@ -245,9 +251,37 @@ class BookController extends Controller
     public function destroy(Book $book): RedirectResponse
     {
         $bookTitle = $book->name;
+        $coverPath = $book->file_cover;
+        $pdfPath = $book->file_books;
+        $bookId = $book->id;
+
         $book->delete();
+
+        $this->deleteBookFileIfUnused($coverPath, 'file_cover', $bookId);
+        $this->deleteBookFileIfUnused($pdfPath, 'file_books', $bookId);
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Buku "'.$bookTitle.'" berhasil dihapus.');
+    }
+
+    /**
+     * Safely delete an uploaded book file only if no other book references it.
+     */
+    private function deleteBookFileIfUnused(?string $path, string $column, int $ignoreBookId): void
+    {
+        if (empty($path) || ! str_starts_with($path, 'uploads/')) {
+            return;
+        }
+
+        $stillInUse = Book::where('id', '!=', $ignoreBookId)
+            ->where($column, $path)
+            ->exists();
+
+        if (! $stillInUse) {
+            $fullPath = public_path($path);
+            if (File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
     }
 }

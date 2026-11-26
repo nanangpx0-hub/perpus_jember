@@ -76,3 +76,20 @@ test('api detail buku mengembalikan respon json untuk modal interaktif', functio
         'category' => 'Kependudukan dan Gender',
     ]);
 });
+
+test('buku berstatus draft tidak tampil di katalog dan tidak dapat diakses publik', function () {
+    $draftBook = Book::create([
+        'file_cover' => 'assets/images/cover-buku1.jpg',
+        'file_books' => 'assets/file/pdf/file1.pdf',
+        'name' => 'Publikasi Internal Draft 2026',
+        'published_year' => 2026,
+        'describe' => 'Dokumen internal belum dipublikasikan.',
+        'category_id' => $this->category->id,
+        'status' => 'draft',
+    ]);
+
+    $this->get(route('katalog.index'))->assertDontSee('Publikasi Internal Draft 2026');
+    $this->get(route('katalog.show', $draftBook))->assertNotFound();
+    $this->get(route('katalog.baca', $draftBook))->assertNotFound();
+    $this->get(route('katalog.api', $draftBook))->assertNotFound();
+});

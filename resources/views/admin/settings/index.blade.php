@@ -78,7 +78,7 @@
               onchange="previewLogo(this)"
               class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#082b62] file:text-white hover:file:bg-blue-900 cursor-pointer"
             >
-            <p class="text-[11px] text-slate-400 mt-1">Format gambar: SVG, PNG, atau WEBP transparan disarankan. Maks 2MB.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Format gambar: PNG, JPG, atau WEBP transparan disarankan. Maks 2MB.</p>
           </div>
         </div>
         @error('logo')

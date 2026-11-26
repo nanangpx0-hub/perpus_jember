@@ -119,12 +119,12 @@ class ReportController extends Controller
                 fputcsv($handle, [
                     $no++,
                     $log->created_at->format('Y-m-d H:i:s'),
-                    $log->user ? $log->user->name : ($log->user_name ?: 'Pengunjung'),
-                    $log->user ? $log->user->email : '-',
-                    $log->book ? $log->book->name : 'Buku dihapus',
-                    $log->book && $log->book->category ? $log->book->category->name : '-',
+                    $this->sanitizeCsvCell($log->user ? $log->user->name : ($log->user_name ?: 'Pengunjung')),
+                    $this->sanitizeCsvCell($log->user ? $log->user->email : '-'),
+                    $this->sanitizeCsvCell($log->book ? $log->book->name : 'Buku dihapus'),
+                    $this->sanitizeCsvCell($log->book && $log->book->category ? $log->book->category->name : '-'),
                     $log->book ? $log->book->published_year : '-',
-                    $log->activity_note,
+                    $this->sanitizeCsvCell($log->activity_note),
                     $log->read_duration_minutes,
                     $log->ip_address,
                 ]);
@@ -164,10 +164,11 @@ class ReportController extends Controller
 
         $categories = Category::withCount('books')->orderByDesc('books_count')->get();
 
-        $recentLogs = ReadingLog::with(['book.category', 'user'])
-            ->latest()
-            ->take(25)
-            ->get();
+        $recentLogsQuery = ReadingLog::with(['book.category', 'user'])->latest();
+        if ($startDate && $endDate) {
+            $recentLogsQuery->whereBetween('created_at', [$startDate, $endDate]);
+        }
+        $recentLogs = $recentLogsQuery->take(25)->get();
 
         $libraryName = Setting::get('library_name', 'Perpustakaan Digital BPS Kabupaten Jember');
         $libraryAddress = Setting::get('contact_address', 'Jl. Kartini No. 19, Kepatihan, Jember');
@@ -223,12 +224,12 @@ class ReportController extends Controller
         $values = [];
 
         if ($period === 'hari_ini') {
+            $today = Carbon::today();
             for ($h = 0; $h < 24; $h += 2) {
-                $labels[] = str_pad($h, 2, '0', STR_PAD_LEFT).':00';
-                $values[] = ReadingLog::whereDate('created_at', Carbon::today())
-                    ->whereTime('created_at', '>=', str_pad($h, 2, '0', STR_PAD_LEFT).':00:00')
-                    ->whereTime('created_at', '<', str_pad($h + 2, 2, '0', STR_PAD_LEFT).':00:00')
-                    ->count();
+                $slotStart = $today->copy()->addHours($h);
+                $slotEnd = $slotStart->copy()->addHours(2)->subSecond();
+                $labels[] = str_pad((string) $h, 2, '0', STR_PAD_LEFT).':00';
+                $values[] = ReadingLog::whereBetween('created_at', [$slotStart, $slotEnd])->count();
             }
         } elseif ($period === '7_hari') {
             for ($i = 6; $i >= 0; $i--) {
@@ -256,5 +257,18 @@ class ReportController extends Controller
         }
 
         return ['labels' => $labels, 'values' => $values];
+    }
+
+    /**
+     * Prevent spreadsheet formula injection in CSV exports.
+     */
+    private function sanitizeCsvCell(?string $value): string
+    {
+        $text = (string) ($value ?? '');
+        if ($text !== '' && preg_match('/^[=+\-@\t\r]/', $text)) {
+            return "'".$text;
+        }
+
+        return $text;
     }
 }

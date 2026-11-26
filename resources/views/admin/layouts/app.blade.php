@@ -146,6 +146,34 @@
             </span>
           </a>
 
+          <!-- 5. Management Berita -->
+          <a 
+            href="{{ route('admin.berita.index') }}" 
+            class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all {{ request()->routeIs('admin.berita.*') ? 'bg-[#1565c0] text-white shadow-md' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}"
+          >
+            <div class="flex items-center gap-3">
+              <i data-lucide="newspaper" class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.berita.*') ? 'text-yellow-300' : 'text-blue-200' }}"></i>
+              <span>Management Berita</span>
+            </div>
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+              {{ \App\Models\Berita::count() }}
+            </span>
+          </a>
+
+          <!-- 5b. Kategori Berita -->
+          <a 
+            href="{{ route('admin.berita-categories.index') }}" 
+            class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all {{ request()->routeIs('admin.berita-categories.*') ? 'bg-[#1565c0] text-white shadow-md' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}"
+          >
+            <div class="flex items-center gap-3">
+              <i data-lucide="folder-kanban" class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.berita-categories.*') ? 'text-yellow-300' : 'text-blue-200' }}"></i>
+              <span>Kategori Berita</span>
+            </div>
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+              {{ \App\Models\BeritaCategory::count() }}
+            </span>
+          </a>
+
           <div class="pt-3 px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-blue-300/80">
             Aktivitas & Data
           </div>

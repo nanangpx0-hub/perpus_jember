@@ -50,26 +50,33 @@ class SettingController extends Controller
             'contact_email' => ['nullable', 'email', 'max:100'],
             'contact_whatsapp' => ['nullable', 'string', 'max:50'],
             'service_hours' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:svg,png,jpg,jpeg,webp', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ], [
             'library_name.required' => 'Nama perpustakaan wajib diisi.',
             'contact_email.email' => 'Format email kontak tidak valid.',
+            'logo.image' => 'Logo harus berupa gambar PNG, JPG, atau WEBP.',
         ]);
 
         foreach ($validated as $key => $value) {
-            if ($key !== 'logo' && ! is_null($value)) {
-                Setting::set($key, (string) $value);
+            if ($key !== 'logo') {
+                Setting::set($key, (string) ($value ?? ''));
             }
         }
 
         if ($request->hasFile('logo')) {
+            $oldLogo = Setting::get('library_logo');
             $logoDir = public_path('uploads/logos');
             if (! File::isDirectory($logoDir)) {
                 File::makeDirectory($logoDir, 0755, true);
             }
-            $logoFileName = 'library_logo_'.time().'.'.$request->file('logo')->getClientOriginalExtension();
+            $logoExt = $request->file('logo')->extension() ?: 'png';
+            $logoFileName = 'library_logo_'.time().'.'.$logoExt;
             $request->file('logo')->move($logoDir, $logoFileName);
             Setting::set('library_logo', 'uploads/logos/'.$logoFileName);
+
+            if ($oldLogo && str_starts_with($oldLogo, 'uploads/logos/') && File::exists(public_path($oldLogo))) {
+                File::delete(public_path($oldLogo));
+            }
         }
 
         return redirect()->route('admin.settings.index')

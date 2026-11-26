@@ -78,23 +78,27 @@
         </div>
 
         <div class="mt-4 flex gap-4 items-center">
+          @php $recBook = $bookRecomended->first(); @endphp
           <div class="w-32 aspect-[3/4] rounded-xl overflow-hidden shadow-lg border border-white/20 shrink-0">
             <img 
-              src="{{ asset('assets/images/cover-buku1.jpg') }}" 
-              alt="Sampul Publikasi Terpilih" 
+              src="{{ $recBook ? $recBook->cover_url : asset('assets/images/cover-buku1.jpg') }}" 
+              alt="{{ $recBook ? $recBook->name : 'Sampul Publikasi Terpilih' }}" 
               class="w-full h-full object-cover"
+              onerror="this.src='{{ asset('assets/images/cover-buku1.jpg') }}'"
             >
           </div>
           <div class="text-white text-xs space-y-2">
             <span class="rounded bg-yellow-400 text-slate-900 font-extrabold px-2 py-0.5 text-[10px] uppercase">
-              Rekomendasi
+              Paling banyak di baca
             </span>
-            <h4 class="font-extrabold text-sm leading-snug">Kabupaten Jember Dalam Angka 2026</h4>
-            <p class="text-blue-100 line-clamp-3">Menyajikan data menyeluruh terkait geografi, sosial, kependudukan, hingga makro ekonomi Kabupaten Jember.</p>
-            <a href="{{ route('katalog.index') }}" class="inline-flex items-center gap-1 text-yellow-300 font-bold hover:underline">
-              <span>Buka di Katalog</span>
+            @foreach($bookRecomended as $br)
+            <h4 class="font-extrabold text-sm leading-snug">{{$br->name}}</h4>
+            <p class="text-blue-100 line-clamp-3">{{$br->describe}}</p>
+            <a href="{{ route('katalog.baca', $br) }}" class="inline-flex items-center gap-1 text-yellow-300 font-bold hover:underline">
+              <span>Baca Sekarang</span>
               <i data-lucide="arrow-right" class="h-3 w-3"></i>
             </a>
+            @endforeach
           </div>
         </div>
       </div>
@@ -214,7 +218,6 @@
               alt="{{ $book->name }}" 
               loading="lazy"
               class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              onerror="this.src='{{ asset('assets/images/cover-buku1.jpg') }}'"
             >
 
             <!-- Badges -->
@@ -238,7 +241,8 @@
               </a>
               <button 
                 type="button" 
-                onclick="openBookDetailHome({{ $book->id }})"
+                data-book-id="{{$book->id}}"
+                onclick="openBookDetailHome(this.dataset.bookId)"
                 class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-white transition"
               >
                 <i data-lucide="info" class="h-4 w-4"></i>
@@ -275,7 +279,8 @@
 
               <button 
                 type="button" 
-                onclick="openBookDetailHome({{ $book->id }})"
+                data-book-id="{{$book->id}}"
+                onclick="openBookDetailHome(this.dataset.bookId)"
                 class="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 hover:text-blue-700 transition" 
                 title="Lihat Detail"
               >
@@ -306,6 +311,100 @@
     </div>
   </div>
 </section>
+
+@if(isset($latestBeritas) && $latestBeritas->isNotEmpty())
+<!-- News & Activities Section -->
+<section class="py-16 bg-[#f8fbff] border-t border-slate-200/80">
+  <div class="site-width">
+    <!-- Header with Action -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-[#1565c0] mb-2">
+          <i data-lucide="newspaper" class="h-3.5 w-3.5"></i>
+          <span>KABAR & AGENDA KEGIATAN</span>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-[#082b62]">
+          Berita & Kegiatan Statistik Terkini
+        </h2>
+        <p class="text-xs md:text-sm text-slate-600 mt-1 max-w-xl">
+          Pantau liputan rilis data, sosialisasi survei & sensus, edukasi literasi statistik, serta kegiatan kedinasan BPS Kabupaten Jember.
+        </p>
+      </div>
+
+      <a 
+        href="{{ route('berita.index') }}" 
+        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:border-[#082b62] hover:text-[#082b62] transition shadow-2xs self-start md:self-auto"
+      >
+        <span>Lihat Semua Berita</span>
+        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+      </a>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      @foreach($latestBeritas as $beritaItem)
+        <article class="group flex flex-col rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+          <a href="{{ route('berita.show', $beritaItem) }}" class="relative aspect-video w-full overflow-hidden bg-slate-100 block">
+            <img 
+              src="{{ $beritaItem->foto_url }}" 
+              alt="{{ $beritaItem->nama_kegiatan }}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ asset('assets/images/bg-berita.webp') }}';"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+            <div class="absolute bottom-3 left-3 z-10">
+              <span class="inline-flex items-center gap-1 rounded-lg bg-slate-900/80 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                <i data-lucide="calendar" class="h-3 w-3 text-yellow-400"></i>
+                <span>{{ $beritaItem->tanggal_formatted }}</span>
+              </span>
+            </div>
+          </a>
+
+          <div class="p-5 flex flex-col flex-grow justify-between">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mb-2">
+                @if($beritaItem->category)
+                  <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold {{ $beritaItem->category->badge_classes }}">
+                    {{ $beritaItem->category->name }}
+                  </span>
+                @else
+                  <span class="font-semibold text-blue-700">Agenda BPS</span>
+                @endif
+                <span>&bull;</span>
+                <span>{{ $beritaItem->estimasi_baca }}</span>
+              </div>
+
+              <h4 class="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition leading-snug line-clamp-2">
+                <a href="{{ route('berita.show', $beritaItem) }}">
+                  {{ $beritaItem->nama_kegiatan }}
+                </a>
+              </h4>
+
+              <p class="mt-2 text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                {{ $beritaItem->ringkasan }}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-slate-400">
+                Humas BPS Jember
+              </span>
+
+              <a 
+                href="{{ route('berita.show', $beritaItem) }}" 
+                class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 transition group/btn"
+              >
+                <span>Baca Detail</span>
+                <i data-lucide="chevron-right" class="h-3.5 w-3.5 transition group-hover/btn:translate-x-0.5"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
 
 <!-- About Section -->
 <section class="py-12 bg-white border-t border-slate-200/80">

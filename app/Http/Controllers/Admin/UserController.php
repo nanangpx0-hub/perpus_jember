@@ -107,7 +107,7 @@ class UserController extends Controller
      */
     public function show(User $user): View
     {
-        $user->load(['readingLogs.book', 'favorites.book']);
+        $user->loadCount('readingLogs');
         $uniqueBooksReadCount = $user->readingLogs()->distinct('book_id')->count('book_id');
         $recentReads = $user->readingLogs()->with('book.category')->latest()->take(10)->get();
         $favorites = $user->favorites()->with('book.category')->latest()->get();
