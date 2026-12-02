@@ -25,12 +25,6 @@
     </main>
 
     <footer id="tentang" class="canva-footer mt-12" style="background: rgb(8, 43, 98); color: rgb(214, 232, 250);">
-      @php
-        $siteAddress = \App\Models\Setting::get('contact_address', 'Jl. Kartini No. 19, Kepatihan, Kec. Kaliwates, Kabupaten Jember, Jawa Timur 68131');
-        $sitePhone = \App\Models\Setting::get('contact_phone', '(0331) 487532');
-        $siteEmail = \App\Models\Setting::get('contact_email', 'bps3509@bps.go.id');
-        $siteHours = \App\Models\Setting::get('service_hours', 'Senin – Kamis: 08.00 – 15.30 WIB | Jumat: 08.00 – 15.00 WIB');
-      @endphp
       <div class="site-width grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr_1fr]">
         <section>
           <div class="flex items-center gap-3">
@@ -50,9 +44,10 @@
         <section>
           <h3 class="text-sm font-bold text-white uppercase tracking-wider">Menu Cepat</h3>
           <div class="mt-4 grid gap-2.5 text-xs text-blue-100">
-            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
-            <a href="{{ route('katalog.index') }}" class="hover:text-white transition font-semibold text-yellow-300">Daftar Katalog</a>
-            <a href="{{ route('berita.index') }}" class="hover:text-white transition">Berita & Kegiatan</a>
+            <a href="{{ route('home') }}" class="hover:text-white transition{{ request()->routeIs('home', 'landing') ? ' font-semibold text-yellow-300' : '' }}">Beranda</a>
+            <a href="{{ route('katalog.index') }}" class="hover:text-white transition{{ request()->routeIs('katalog.*', 'baca.*') ? ' font-semibold text-yellow-300' : '' }}">Daftar Katalog</a>
+            <a href="{{ route('berita.index') }}" class="hover:text-white transition{{ request()->routeIs('berita.*') ? ' font-semibold text-yellow-300' : '' }}">Berita & Kegiatan</a>
+            <a href="{{ route('feedback.index') }}" class="hover:text-white transition{{ request()->routeIs('feedback.*') ? ' font-semibold text-yellow-300' : '' }}">Feedback Website</a>
             <a href="{{ route('home') }}#koleksi" class="hover:text-white transition">Kategori Publikasi</a>
             <a href="#tentang" class="hover:text-white transition">Tentang BPS</a>
             <a href="{{ route('admin.dashboard') }}" class="text-yellow-300 font-bold hover:underline">Portal Admin</a>
@@ -74,15 +69,15 @@
           <div class="mt-4 grid gap-2 text-xs text-blue-100">
             <span class="flex items-start gap-1.5">
               <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 mt-0.5 text-yellow-400"></i>
-              <span>{{ $siteAddress }}</span>
+              <span>Jl. Cendrawasih No. 20 Jember, East Java</span>
             </span>
             <span class="flex items-center gap-1.5 mt-1">
               <i data-lucide="phone" class="h-3.5 w-3.5 shrink-0 text-yellow-400"></i>
-              <span>{{ $sitePhone }}</span>
+              <span>(62-331) 487642</span>
             </span>
             <span class="flex items-center gap-1.5">
               <i data-lucide="mail" class="h-3.5 w-3.5 shrink-0 text-yellow-400"></i>
-              <span>{{ $siteEmail }}</span>
+              <span>bps3509@bps.go.id</span>
             </span>
           </div>
         </section>
@@ -90,7 +85,15 @@
         <section>
           <h3 class="text-sm font-bold text-white uppercase tracking-wider">Jam Pelayanan</h3>
           <div class="mt-4 grid gap-2 text-xs text-blue-100 leading-relaxed">
-            <span>{{ $siteHours }}</span>
+            <div>
+              <p class="font-medium text-white">Senin – Kamis:</p>
+              <p>08.00 – 16.00 WIB</p>
+            </div>
+            <div>
+              <p class="font-medium text-white">Jumat:</p>
+              <p>08.00 – 16.30 WIB</p>
+            </div>
+            <p class="text-[11px] text-blue-300">Sabtu, Minggu &amp; Hari Libur Nasional Tutup</p>
           </div>
         </section>
       </div>
@@ -112,8 +115,8 @@
               <i data-lucide="shield-check" class="h-6 w-6"></i>
             </div>
             <div>
-              <h2 id="login-title" class="text-base font-extrabold text-[#082b62]">Masuk Administrator</h2>
-              <p class="text-xs text-slate-500">Perpustakaan Digital BPS Jember</p>
+              <h2 id="login-title" class="text-base font-extrabold text-[#082b62]">Masuk Pengelola</h2>
+              <p class="text-xs text-slate-500">Portal Admin &amp; Organik BPS Jember</p>
             </div>
           </div>
           <button id="close-modal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition" aria-label="Tutup dialog">
@@ -127,7 +130,7 @@
 
           <div>
             <label for="modal_email" class="block text-xs font-bold text-slate-700 mb-1">
-              Email Administrator
+              Email Pengelola (Admin / Organik)
             </label>
             <div class="relative flex items-center">
               <i data-lucide="mail" class="absolute left-3.5 h-4 w-4 text-slate-400"></i>
@@ -164,7 +167,7 @@
             class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#082b62] py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-blue-900 transition active:scale-[0.98]"
           >
             <i data-lucide="log-in" class="h-4 w-4"></i>
-            <span>Masuk ke Dashboard Admin</span>
+            <span>Masuk ke Dashboard</span>
           </button>
         </form>
 

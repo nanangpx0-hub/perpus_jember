@@ -12,6 +12,10 @@ class Book extends Model
 {
     use HasFactory;
 
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PUBLISHED = 'published';
+
     /**
      * The table associated with the model.
      *
@@ -36,6 +40,7 @@ class Book extends Model
         'category_id',
         'status',
         'views_count',
+        'created_by',
     ];
 
     /**
@@ -49,6 +54,7 @@ class Book extends Model
             'published_year' => 'integer',
             'category_id' => 'integer',
             'views_count' => 'integer',
+            'created_by' => 'integer',
         ];
     }
 
@@ -58,6 +64,22 @@ class Book extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the user who created the book.
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Determine whether this book is published.
+     */
+    public function isPublished(): bool
+    {
+        return $this->status === self::STATUS_PUBLISHED;
     }
 
     /**

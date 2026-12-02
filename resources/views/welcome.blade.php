@@ -207,7 +207,7 @@
     </div>
 
     <!-- Books Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       @foreach($featuredBooks as $book)
         <article class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
           
@@ -449,6 +449,56 @@
     </div>
   </div>
 </section>
+
+@if(isset($contributors) && $contributors->isNotEmpty())
+<!-- Section contributor -->
+<section class="py-12 bg-[#f8fbff] border-t border-slate-200/80">
+  <div class="site-width">
+    <div class="mb-8 text-center">
+      <div class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-[#1565c0] mb-2">
+        <i data-lucide="users" class="h-3.5 w-3.5"></i>
+        <span>TIM PENGEMBANG &amp; KONTRIBUTOR</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-[#082b62] tracking-tight">Contributor</h2>
+      <p class="mt-1 text-xs md:text-sm text-slate-500 max-w-2xl mx-auto">Berkontribusi dalam pengembangan dan pengelolaan aplikasi Perpustakaan BPS Kabupaten Jember.</p>
+    </div>
+
+    <!-- Contributors Grid -->
+    <div class="grid grid-cols-3 lg:flex lg:flex-wrap lg:justify-center items-stretch gap-2.5 sm:gap-5 lg:gap-6">
+      @foreach($contributors as $contributor)
+        <article class="group flex flex-col w-full lg:w-[220px] rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+          <!-- Photo Container -->
+          <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-100">
+            <img 
+              src="{{ asset('storage/' . $contributor->foto_url) }}" 
+              alt="{{ $contributor->name }}" 
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($contributor->name) }}&background=082b62&color=fff&size=512';"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+          </div>
+
+          <!-- Metadata -->
+          <div class="flex flex-1 flex-col justify-between p-2.5 sm:p-4 lg:p-5 text-center">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug group-hover:text-[#1565c0] transition">
+                {{ $contributor->name }}
+              </h3>
+              <a 
+                href="mailto:{{ $contributor->contact_person }}" 
+                class="mt-1.5 sm:mt-2 inline-flex items-center justify-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs text-slate-500 hover:text-blue-700 transition break-all"
+              >
+                <i data-lucide="mail" class="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-blue-600"></i>
+                <span>{{ $contributor->contact_person }}</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
 
 <!-- Detail Modal for Homepage -->
 <div id="homeDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#071d3a]/65 backdrop-blur-xs p-4" role="dialog" aria-modal="true">

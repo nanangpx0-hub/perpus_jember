@@ -15,7 +15,13 @@ class UpdateBeritaRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdmin();
+        /** @var Berita|int|string|null $routeBerita */
+        $routeBerita = $this->route('berita');
+        if ($routeBerita instanceof Berita) {
+            return (bool) $this->user()?->can('update', $routeBerita);
+        }
+
+        return (bool) $this->user()?->isStaff();
     }
 
     /**

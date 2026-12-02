@@ -13,6 +13,12 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_ORGANIK = 'organik';
+
+    public const ROLE_USER = 'user';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -68,11 +74,43 @@ class User extends Authenticatable
     }
 
     /**
+     * Books created by this user.
+     */
+    public function books(): HasMany
+    {
+        return $this->hasMany(Book::class, 'created_by');
+    }
+
+    /**
+     * News articles authored by this user.
+     */
+    public function beritas(): HasMany
+    {
+        return $this->hasMany(Berita::class, 'user_id');
+    }
+
+    /**
      * Check if user is an administrator.
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Check if user has the organik role.
+     */
+    public function isOrganik(): bool
+    {
+        return $this->role === self::ROLE_ORGANIK;
+    }
+
+    /**
+     * Check if user is either admin or organik.
+     */
+    public function isStaff(): bool
+    {
+        return $this->isAdmin() || $this->isOrganik();
     }
 
     /**

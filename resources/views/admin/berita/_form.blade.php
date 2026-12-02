@@ -27,7 +27,8 @@
 
 @php
   $isEdit = isset($berita) && $berita->exists;
-  $currentStatus = old('status', $isEdit ? $berita->status : 'published');
+  $defaultStatus = auth()->user()?->isOrganik() ? 'draft' : 'published';
+  $currentStatus = old('status', $isEdit ? $berita->status : $defaultStatus);
   $currentCategory = old('berita_category_id', $isEdit ? $berita->berita_category_id : '');
   $currentSlug = old('slug', $isEdit ? $berita->slug : '');
   $currentTitle = old('nama_kegiatan', $isEdit ? $berita->nama_kegiatan : '');
@@ -99,9 +100,11 @@
       <label for="berita_category_id" class="block text-xs font-bold text-slate-700">
         Kategori Berita
       </label>
-      <a href="{{ route('admin.berita-categories.index') }}" class="text-[11px] font-bold text-blue-700 hover:underline">
-        Kelola Kategori &rarr;
-      </a>
+      @if(auth()->user()?->isAdmin())
+        <a href="{{ route('admin.berita-categories.index') }}" class="text-[11px] font-bold text-blue-700 hover:underline">
+          Kelola Kategori &rarr;
+        </a>
+      @endif
     </div>
     <select 
       name="berita_category_id" 

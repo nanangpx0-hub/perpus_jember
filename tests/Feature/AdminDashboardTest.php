@@ -5,6 +5,7 @@ use App\Models\Category;
 use App\Models\Favorite;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->admin = User::firstOrCreate(
@@ -188,15 +189,9 @@ test('admin favorites page works with favorited books', function () {
     $response->assertSee('Buku Favorit Pengujian');
 });
 
-test('admin can update settings', function () {
-    $response = $this->actingAs($this->admin)->post(route('admin.settings.update'), [
-        'library_name' => 'Perpustakaan Digital BPS Jember Pengujian',
-        'library_tagline' => 'Tagline Baru Uji Coba',
-    ]);
+test('settings table and admin settings route are removed', function () {
+    expect(Schema::hasTable('settings'))->toBeFalse();
 
-    $response->assertRedirect(route('admin.settings.index'));
-    $this->assertDatabaseHas('settings', [
-        'key' => 'library_name',
-        'value' => 'Perpustakaan Digital BPS Jember Pengujian',
-    ]);
+    $response = $this->actingAs($this->admin)->get('/admin/settings');
+    $response->assertStatus(404);
 });

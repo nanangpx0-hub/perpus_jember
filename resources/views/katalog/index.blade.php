@@ -206,7 +206,7 @@
   </div>
 
   <!-- Book Items (Grid View) -->
-  <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
     @forelse($books as $book)
       <article class="group flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
         

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\ReadingLog;
-use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -170,8 +169,8 @@ class ReportController extends Controller
         }
         $recentLogs = $recentLogsQuery->take(25)->get();
 
-        $libraryName = Setting::get('library_name', 'Perpustakaan Digital BPS Kabupaten Jember');
-        $libraryAddress = Setting::get('contact_address', 'Jl. Kartini No. 19, Kepatihan, Jember');
+        $libraryName = 'Perpustakaan Digital BPS Kabupaten Jember';
+        $libraryAddress = 'Jl. Cendrawasih No. 20 Jember, East Java';
 
         return view('admin.reports.print', compact(
             'periodLabel',

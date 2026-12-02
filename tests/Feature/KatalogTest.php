@@ -64,6 +64,11 @@ test('fitur baca membuka dokumen dan penampil baca interaktif', function () {
     $response->assertSee('Kecamatan Kaliwates Dalam Angka 2026');
     $response->assertSee('Penampil Dokumen Digital BPS');
     $response->assertSee('Ringkasan Statistik');
+    $response->assertSee('mobilePdfViewer');
+    $response->assertSee('mobilePdfScrollArea');
+    $response->assertSee('mobilePdfFallback');
+    $response->assertSee('pdfViewerShell');
+    $response->assertSee('pdf.min.js');
 });
 
 test('api detail buku mengembalikan respon json untuk modal interaktif', function () {

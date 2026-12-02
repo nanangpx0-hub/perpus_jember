@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Category;
+use App\Services\BookFileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BookController extends Controller
 {
+    public function __construct(private readonly BookFileService $bookFileService) {}
+
     /**
      * Display a listing of books with search and filter.
      */
@@ -23,7 +29,7 @@ class BookController extends Controller
         $selectedStatus = $request->query('status');
         $selectedYear = $request->query('year');
 
-        $query = Book::with('category')->withCount(['readingLogs', 'favorites']);
+        $query = Book::with(['category', 'creator'])->withCount(['readingLogs', 'favorites']);
 
         if (! empty($search)) {
             $query->search($search);
@@ -76,65 +82,34 @@ class BookController extends Controller
     /**
      * Store a newly created book.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreBookRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'author' => ['nullable', 'string', 'max:255'],
-            'publisher' => ['nullable', 'string', 'max:255'],
-            'published_year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
-            'isbn' => ['nullable', 'string', 'max:50'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'describe' => ['required', 'string'],
-            'status' => ['required', 'in:published,draft'],
-            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
-            'file_book' => ['nullable', 'file', 'mimes:pdf', 'max:51200'], // max 50MB
-        ], [
-            'name.required' => 'Judul buku wajib diisi.',
-            'category_id.required' => 'Pilih kategori buku.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
-            'published_year.required' => 'Tahun terbit wajib diisi.',
-            'describe.required' => 'Deskripsi / sinopsis buku wajib diisi.',
-            'cover.image' => 'File sampul harus berupa gambar (JPG, PNG, WEBP).',
-            'file_book.mimes' => 'File buku harus berupa format PDF.',
-        ]);
+        $validated = $request->validated();
 
-        $coverPath = 'assets/images/cover-buku1.jpg';
-        if ($request->hasFile('cover')) {
-            $coverDir = public_path('uploads/covers');
-            if (! File::isDirectory($coverDir)) {
-                File::makeDirectory($coverDir, 0755, true);
-            }
-            $coverExt = $request->file('cover')->extension() ?: 'jpg';
-            $coverFileName = time().'_'.uniqid().'.'.$coverExt;
-            $request->file('cover')->move($coverDir, $coverFileName);
-            $coverPath = 'uploads/covers/'.$coverFileName;
-        }
+        $coverPath = $request->hasFile('cover')
+            ? $this->bookFileService->storeCover($request->file('cover'))
+            : 'assets/images/cover-buku1.jpg';
 
-        $pdfPath = 'assets/file/pdf/file1.pdf';
-        if ($request->hasFile('file_book')) {
-            $pdfDir = public_path('uploads/books');
-            if (! File::isDirectory($pdfDir)) {
-                File::makeDirectory($pdfDir, 0755, true);
-            }
-            $pdfFileName = time().'_'.uniqid().'.pdf';
-            $request->file('file_book')->move($pdfDir, $pdfFileName);
-            $pdfPath = 'uploads/books/'.$pdfFileName;
-        }
+        $pdfPath = $request->hasFile('file_book')
+            ? $this->bookFileService->storePdf($request->file('file_book'))
+            : 'assets/file/pdf/file1.pdf';
 
-        $book = Book::create([
-            'name' => $validated['name'],
-            'author' => $validated['author'] ?: 'BPS Kabupaten Jember',
-            'publisher' => $validated['publisher'] ?: 'Badan Pusat Statistik Kabupaten Jember',
-            'published_year' => $validated['published_year'],
-            'isbn' => $validated['isbn'],
-            'category_id' => $validated['category_id'],
-            'describe' => $validated['describe'],
-            'status' => $validated['status'],
-            'file_cover' => $coverPath,
-            'file_books' => $pdfPath,
-            'views_count' => 0,
-        ]);
+        $book = DB::transaction(function () use ($validated, $coverPath, $pdfPath) {
+            return Book::create([
+                'name' => $validated['name'],
+                'author' => ! empty($validated['author']) ? $validated['author'] : 'BPS Kabupaten Jember',
+                'publisher' => ! empty($validated['publisher']) ? $validated['publisher'] : 'Badan Pusat Statistik Kabupaten Jember',
+                'published_year' => $validated['published_year'],
+                'isbn' => $validated['isbn'] ?? null,
+                'category_id' => $validated['category_id'],
+                'describe' => $validated['describe'],
+                'status' => $validated['status'],
+                'file_cover' => $coverPath,
+                'file_books' => $pdfPath,
+                'views_count' => 0,
+                'created_by' => Auth::id(),
+            ]);
+        });
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Buku "'.$book->name.'" berhasil ditambahkan.');
@@ -145,7 +120,7 @@ class BookController extends Controller
      */
     public function show(Book $book): View|JsonResponse
     {
-        $book->load('category')->loadCount(['readingLogs', 'favorites']);
+        $book->load(['category', 'creator'])->loadCount(['readingLogs', 'favorites']);
 
         if (request()->wantsJson()) {
             return response()->json([
@@ -184,62 +159,43 @@ class BookController extends Controller
     /**
      * Update the specified book.
      */
-    public function update(Request $request, Book $book): RedirectResponse
+    public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'author' => ['nullable', 'string', 'max:255'],
-            'publisher' => ['nullable', 'string', 'max:255'],
-            'published_year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
-            'isbn' => ['nullable', 'string', 'max:50'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'describe' => ['required', 'string'],
-            'status' => ['required', 'in:published,draft'],
-            'cover' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
-            'file_book' => ['nullable', 'file', 'mimes:pdf', 'max:51200'],
-        ], [
-            'name.required' => 'Judul buku wajib diisi.',
-            'category_id.required' => 'Pilih kategori buku.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
-            'published_year.required' => 'Tahun terbit wajib diisi.',
-            'describe.required' => 'Deskripsi / sinopsis buku wajib diisi.',
-        ]);
-
-        $book->name = $validated['name'];
-        $book->author = $validated['author'] ?: 'BPS Kabupaten Jember';
-        $book->publisher = $validated['publisher'] ?: 'Badan Pusat Statistik Kabupaten Jember';
-        $book->published_year = $validated['published_year'];
-        $book->isbn = $validated['isbn'];
-        $book->category_id = $validated['category_id'];
-        $book->describe = $validated['describe'];
-        $book->status = $validated['status'];
+        $validated = $request->validated();
+        $oldCover = $book->file_cover;
+        $oldPdf = $book->file_books;
+        $newCover = $oldCover;
+        $newPdf = $oldPdf;
 
         if ($request->hasFile('cover')) {
-            $oldCover = $book->file_cover;
-            $coverDir = public_path('uploads/covers');
-            if (! File::isDirectory($coverDir)) {
-                File::makeDirectory($coverDir, 0755, true);
-            }
-            $coverExt = $request->file('cover')->extension() ?: 'jpg';
-            $coverFileName = time().'_'.uniqid().'.'.$coverExt;
-            $request->file('cover')->move($coverDir, $coverFileName);
-            $book->file_cover = 'uploads/covers/'.$coverFileName;
-            $this->deleteBookFileIfUnused($oldCover, 'file_cover', $book->id);
+            $newCover = $this->bookFileService->storeCover($request->file('cover'));
         }
 
         if ($request->hasFile('file_book')) {
-            $oldPdf = $book->file_books;
-            $pdfDir = public_path('uploads/books');
-            if (! File::isDirectory($pdfDir)) {
-                File::makeDirectory($pdfDir, 0755, true);
-            }
-            $pdfFileName = time().'_'.uniqid().'.pdf';
-            $request->file('file_book')->move($pdfDir, $pdfFileName);
-            $book->file_books = 'uploads/books/'.$pdfFileName;
-            $this->deleteBookFileIfUnused($oldPdf, 'file_books', $book->id);
+            $newPdf = $this->bookFileService->storePdf($request->file('file_book'));
         }
 
-        $book->save();
+        DB::transaction(function () use ($book, $validated, $newCover, $newPdf) {
+            $book->name = $validated['name'];
+            $book->author = ! empty($validated['author']) ? $validated['author'] : 'BPS Kabupaten Jember';
+            $book->publisher = ! empty($validated['publisher']) ? $validated['publisher'] : 'Badan Pusat Statistik Kabupaten Jember';
+            $book->published_year = $validated['published_year'];
+            $book->isbn = $validated['isbn'] ?? null;
+            $book->category_id = $validated['category_id'];
+            $book->describe = $validated['describe'];
+            $book->status = $validated['status'];
+            $book->file_cover = $newCover;
+            $book->file_books = $newPdf;
+            $book->save();
+        });
+
+        if ($newCover !== $oldCover) {
+            $this->bookFileService->deleteIfUnused($oldCover, 'file_cover', $book->id);
+        }
+
+        if ($newPdf !== $oldPdf) {
+            $this->bookFileService->deleteIfUnused($oldPdf, 'file_books', $book->id);
+        }
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Data buku "'.$book->name.'" berhasil diperbarui.');
@@ -255,33 +211,14 @@ class BookController extends Controller
         $pdfPath = $book->file_books;
         $bookId = $book->id;
 
-        $book->delete();
+        DB::transaction(function () use ($book) {
+            $book->delete();
+        });
 
-        $this->deleteBookFileIfUnused($coverPath, 'file_cover', $bookId);
-        $this->deleteBookFileIfUnused($pdfPath, 'file_books', $bookId);
+        $this->bookFileService->deleteIfUnused($coverPath, 'file_cover', $bookId);
+        $this->bookFileService->deleteIfUnused($pdfPath, 'file_books', $bookId);
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Buku "'.$bookTitle.'" berhasil dihapus.');
-    }
-
-    /**
-     * Safely delete an uploaded book file only if no other book references it.
-     */
-    private function deleteBookFileIfUnused(?string $path, string $column, int $ignoreBookId): void
-    {
-        if (empty($path) || ! str_starts_with($path, 'uploads/')) {
-            return;
-        }
-
-        $stillInUse = Book::where('id', '!=', $ignoreBookId)
-            ->where($column, $path)
-            ->exists();
-
-        if (! $stillInUse) {
-            $fullPath = public_path($path);
-            if (File::exists($fullPath)) {
-                File::delete($fullPath);
-            }
-        }
     }
 }

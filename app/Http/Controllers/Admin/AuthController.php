@@ -12,12 +12,18 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Show admin login form.
+     * Show admin/organik login form.
      */
     public function showLoginForm(): View|RedirectResponse
     {
-        if (Auth::check() && Auth::user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        if (Auth::check()) {
+            if (Auth::user()->isAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if (Auth::user()->isOrganik()) {
+                return redirect()->route('organik.dashboard');
+            }
         }
 
         return view('admin.auth.login');
@@ -49,17 +55,24 @@ class AuthController extends Controller
                     ->withErrors(['email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi superadmin.']);
             }
 
-            if ($user->role !== 'admin') {
-                Auth::logout();
+            if ($user->isAdmin()) {
+                $request->session()->regenerate();
 
-                return back()->withInput($request->only('email'))
-                    ->withErrors(['email' => 'Akses ditolak. Anda tidak memiliki izin sebagai admin.']);
+                return redirect()->route('admin.dashboard')
+                    ->with('success', 'Selamat datang kembali, '.$user->name.'!');
             }
 
-            $request->session()->regenerate();
+            if ($user->isOrganik()) {
+                $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali, '.$user->name.'!');
+                return redirect()->route('organik.dashboard')
+                    ->with('success', 'Selamat datang kembali, '.$user->name.'!');
+            }
+
+            Auth::logout();
+
+            return back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'Akses ditolak. Anda tidak memiliki izin sebagai admin atau organik.']);
         }
 
         return back()->withInput($request->only('email'))

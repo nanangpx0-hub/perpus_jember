@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\Category;
 use App\Models\Favorite;
 use App\Models\ReadingLog;
-use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -16,7 +15,7 @@ use Illuminate\Support\Str;
 class AdminDashboardSeeder extends Seeder
 {
     /**
-     * Seed initial admin data, users, reading logs, favorites, and settings.
+     * Seed initial admin data, users, reading logs, and favorites.
      */
     public function run(): void
     {
@@ -61,6 +60,7 @@ class AdminDashboardSeeder extends Seeder
             ['name' => 'Rian Hidayat', 'email' => 'rian.hidayat@student.ub.ac.id', 'role' => 'user', 'status' => 'active', 'phone' => '089678432101'],
             ['name' => 'Putri Ayu Wulandari', 'email' => 'putri.ayu@gmail.com', 'role' => 'user', 'status' => 'inactive', 'phone' => '081290876543'],
             ['name' => 'Hendra Setiawan', 'email' => 'hendra.st@bps.go.id', 'role' => 'admin', 'status' => 'active', 'phone' => '081398765432'],
+            ['name' => 'Staf Organik BPS', 'email' => 'organik@bps.go.id', 'role' => 'organik', 'status' => 'active', 'phone' => '081355667788'],
         ];
 
         $createdUsers = [$admin];
@@ -147,23 +147,6 @@ class AdminDashboardSeeder extends Seeder
                     ]);
                 }
             }
-        }
-
-        // 7. Seed Settings
-        $settings = [
-            'library_name' => 'Perpustakaan Digital BPS Kabupaten Jember',
-            'library_tagline' => 'Akses Publikasi Statistik Resmi, Data, dan Indikator Daerah Terpercaya',
-            'library_description' => 'Sistem perpustakaan digital terintegrasi Badan Pusat Statistik Kabupaten Jember yang melayani penyediaan literatur statistik daerah, laporan PDRB, data kecamatan dalam angka, dan publikasi sensus secara terbuka, cepat, dan akuntabel.',
-            'contact_address' => 'Jl. Kartini No. 19, Kepatihan, Kec. Kaliwates, Kabupaten Jember, Jawa Timur 68131',
-            'contact_phone' => '(0331) 487532',
-            'contact_email' => 'bps3509@bps.go.id',
-            'contact_whatsapp' => '0812-3456-7890',
-            'service_hours' => 'Senin – Kamis: 08.00 – 15.30 WIB | Jumat: 08.00 – 15.00 WIB (Sabtu, Minggu & Hari Libur Tutup)',
-            'library_logo' => 'assets/images/logo-bps.svg',
-        ];
-
-        foreach ($settings as $k => $v) {
-            Setting::set($k, $v);
         }
     }
 }

@@ -13,7 +13,7 @@ class StoreBeritaRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdmin();
+        return (bool) $this->user()?->isStaff();
     }
 
     /**
@@ -28,7 +28,9 @@ class StoreBeritaRequest extends FormRequest
         }
 
         if (! $this->filled('status')) {
-            $this->merge(['status' => 'published']);
+            $this->merge([
+                'status' => $this->user()?->isOrganik() ? 'draft' : 'published',
+            ]);
         }
     }
 

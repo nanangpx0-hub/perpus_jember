@@ -2,6 +2,69 @@
 
 @section('title', 'Membaca: ' . $book->name . ' - Perpustakaan Digital BPS Kabupaten Jember')
 
+@push('styles')
+<style>
+  #pdfViewerShell {
+    height: clamp(320px, 72vh, 680px);
+    height: clamp(320px, 72dvh, 680px);
+  }
+
+  @media (max-height: 500px) and (max-width: 1023px) {
+    #pdfViewerShell {
+      height: clamp(260px, 76vh, 420px);
+      height: clamp(260px, 76dvh, 420px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #pdfViewerShell {
+      height: clamp(540px, calc(100vh - 190px), 760px);
+    }
+  }
+
+  #readerMainArea:fullscreen,
+  #readerMainArea:-webkit-full-screen,
+  #readerMainArea.is-reader-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    background: #0f172a;
+  }
+
+  #readerMainArea:fullscreen #tabPdfContent,
+  #readerMainArea:-webkit-full-screen #tabPdfContent,
+  #readerMainArea.is-reader-fullscreen #tabPdfContent {
+    height: 100%;
+  }
+
+  #readerMainArea:fullscreen #tabOverviewContent,
+  #readerMainArea:-webkit-full-screen #tabOverviewContent,
+  #readerMainArea.is-reader-fullscreen #tabOverviewContent {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  #readerMainArea:fullscreen #pdfViewerShell,
+  #readerMainArea:-webkit-full-screen #pdfViewerShell,
+  #readerMainArea.is-reader-fullscreen #pdfViewerShell {
+    height: auto;
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+
+  #mobilePdfScrollArea {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pan-x;
+    overscroll-behavior: contain;
+  }
+</style>
+@endpush
+
 @section('content')
 <div class="bg-slate-900 text-white border-b border-slate-800 sticky top-[68px] z-30 shadow-md">
   <div class="site-width py-3 flex flex-wrap items-center justify-between gap-3">
@@ -42,15 +105,6 @@
         >
           <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
           <span>Dokumen PDF</span>
-        </button>
-        <button 
-          id="btnTabOverview" 
-          type="button" 
-          onclick="switchReaderTab('overview')" 
-          class="rounded-md px-3 py-1 text-slate-300 hover:text-white transition flex items-center gap-1.5"
-        >
-          <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
-          <span>Ringkasan Statistik</span>
         </button>
       </div>
 
@@ -106,149 +160,72 @@
           </div>
 
           <!-- Embedded PDF Frame -->
-          <div class="relative w-full bg-slate-800" style="height: 760px;">
-            <object 
-              data="{{ $book->pdf_url }}#toolbar=1&navpanes=1&scrollbar=1" 
-              type="application/pdf" 
-              class="w-full h-full"
-            >
-              <!-- Fallback iframe -->
-              <iframe 
-                src="{{ $book->pdf_url }}" 
-                class="w-full h-full border-0"
-                title="Penampil PDF {{ $book->name }}"
+          <div id="pdfViewerShell" class="relative w-full bg-slate-800 flex flex-col">
+            <!-- Mobile & Tablet Scrollable PDF.js Viewer -->
+            <div id="mobilePdfViewer" class="hidden w-full h-full flex-col min-h-0">
+              <div id="mobilePdfControls" class="shrink-0 bg-slate-900/95 text-slate-200 px-3 py-2 border-b border-slate-700 flex items-center justify-between gap-2 text-xs">
+                <span id="mobilePdfPageInfo" class="font-semibold text-slate-200 truncate">Memuat dokumen...</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="mobileZoomOut" class="rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 font-bold text-slate-200" aria-label="Perkecil PDF">-</button>
+                  <button type="button" id="mobileZoomLabel" class="min-w-[46px] text-center text-[11px] font-semibold text-slate-300 hover:text-white" title="Reset Zoom 100%">100%</button>
+                  <button type="button" id="mobileZoomIn" class="rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 font-bold text-slate-200" aria-label="Perbesar PDF">+</button>
+                  <button type="button" id="btnExitCssFullscreen" onclick="toggleReaderFullscreen()" class="hidden rounded-md bg-blue-600 hover:bg-blue-500 px-2.5 py-1 font-bold text-white" aria-label="Keluar Layar Penuh">Tutup</button>
+                </div>
+              </div>
+              <div
+                id="mobilePdfScrollArea"
+                class="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden bg-slate-800 p-2 sm:p-3"
               >
-                <div class="p-8 text-center bg-white text-slate-700">
-                  <p class="mb-4">Browser Anda tidak mendukung preview PDF langsung.</p>
-                  <a href="{{ $book->pdf_url }}" target="_blank" class="rounded-xl bg-blue-700 px-4 py-2 text-white font-bold text-xs">
-                    Unduh dan Buka PDF
+                <div id="mobilePdfPages" class="flex flex-col gap-3 w-full"></div>
+              </div>
+            </div>
+
+            <!-- Mobile Fallback when inline PDF cannot be rendered -->
+            <div id="mobilePdfFallback" class="hidden w-full h-full flex-col items-center justify-center p-6 text-center bg-slate-800 text-slate-100">
+              <div class="max-w-sm rounded-2xl bg-slate-900/90 border border-slate-700 p-6 shadow-lg">
+                <i data-lucide="file-text" class="h-10 w-10 text-yellow-400 mx-auto mb-3"></i>
+                <h3 class="text-sm font-bold text-white mb-1.5">Dokumen Siap Dibuka</h3>
+                <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                  Browser perangkat Anda tidak dapat menampilkan pratinjau PDF secara langsung di halaman ini. Silakan buka di tab baru atau unduh dokumen untuk membacanya dengan nyaman.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                  <a href="{{ $book->pdf_url }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2.5 text-xs font-bold text-white transition">
+                    <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                    <span>Buka di Tab Baru</span>
+                  </a>
+                  <a href="{{ $book->pdf_url }}" download="{{ \Illuminate\Support\Str::slug($book->name) }}.pdf" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 px-4 py-2.5 text-xs font-bold text-slate-900 transition">
+                    <i data-lucide="download" class="h-3.5 w-3.5"></i>
+                    <span>Unduh PDF</span>
                   </a>
                 </div>
-              </iframe>
-            </object>
+              </div>
+            </div>
+
+            <!-- Desktop Native PDF Viewer & Fallback -->
+            <div id="desktopPdfViewer" class="w-full h-full">
+              <object 
+                data="{{ $book->pdf_url }}#toolbar=1&navpanes=1&scrollbar=1" 
+                type="application/pdf" 
+                class="w-full h-full"
+              >
+                <!-- Fallback iframe -->
+                <iframe 
+                  src="{{ $book->pdf_url }}" 
+                  class="w-full h-full border-0"
+                  title="Penampil PDF {{ $book->name }}"
+                >
+                  <div class="p-8 text-center bg-white text-slate-700">
+                    <p class="mb-4">Browser Anda tidak mendukung preview PDF langsung.</p>
+                    <a href="{{ $book->pdf_url }}" target="_blank" class="rounded-xl bg-blue-700 px-4 py-2 text-white font-bold text-xs">
+                      Unduh dan Buka PDF
+                    </a>
+                  </div>
+                </iframe>
+              </object>
+            </div>
           </div>
         </div>
-
-        <!-- Reader Overview Tab -->
-        <div id="tabOverviewContent" class="hidden p-6 md:p-8">
-          <div class="border-b border-slate-200 pb-5 mb-6">
-            <span class="text-xs font-bold uppercase text-blue-700 tracking-wider">Publikasi Statistik Resmi</span>
-            <h2 class="text-2xl font-black text-[#082b62] mt-1">{{ $book->name }}</h2>
-            <div class="mt-3 flex flex-wrap gap-2 text-xs">
-              <span class="rounded-full bg-blue-50 text-blue-800 px-3 py-1 font-semibold border border-blue-100">
-                Kategori: {{ $book->category?->name ?? 'Statistik Terapan' }}
-              </span>
-              <span class="rounded-full bg-slate-100 text-slate-700 px-3 py-1 font-semibold">
-                Tahun Rilis: {{ $book->published_year }}
-              </span>
-              <span class="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1 font-semibold border border-emerald-100">
-                Penerbit: BPS Kabupaten Jember
-              </span>
-            </div>
-          </div>
-
-          <!-- Synopsis / Description -->
-          <div class="prose max-w-none text-slate-700 text-sm leading-relaxed mb-8">
-            <h3 class="text-base font-extrabold text-[#082b62] mb-2 flex items-center gap-2">
-              <i data-lucide="align-left" class="h-4 w-4 text-blue-600"></i>
-              <span>Sinopsis & Ruang Lingkup Data</span>
-            </h3>
-            <p>{{ $book->describe }}</p>
-            <p class="mt-3">
-              Publikasi ini menyajikan himpunan data statistik yang bersumber dari survei berkala Badan Pusat Statistik serta data kompilasi dari dinas dan instansi terkait di lingkungan Pemerintah Kabupaten Jember. Disajikan dalam bentuk tabel, grafik, dan ulasan singkat untuk memudahkan pengguna data dalam mencermati dinamika pembangunan wilayah.
-            </p>
-          </div>
-
-          <!-- Highlight Indikator Makro Kabupaten Jember -->
-          <div class="rounded-2xl bg-gradient-to-br from-blue-50 to-slate-50 border border-blue-100 p-6 mb-8">
-            <h3 class="text-sm font-extrabold text-[#082b62] uppercase tracking-wider mb-4 flex items-center gap-2">
-              <i data-lucide="bar-chart-3" class="h-4 w-4 text-blue-600"></i>
-              <span>Rangkuman Indikator Makro Kabupaten Jember</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="rounded-xl bg-white p-4 border border-blue-100/60 shadow-xs">
-                <span class="text-xs text-slate-500 font-medium">Jumlah Penduduk</span>
-                <div class="text-xl font-extrabold text-[#082b62] mt-1">2,58 Juta Jiwa</div>
-                <span class="text-[11px] text-emerald-600 font-medium mt-1 inline-block">+0.85% laju tahunan</span>
-              </div>
-              <div class="rounded-xl bg-white p-4 border border-blue-100/60 shadow-xs">
-                <span class="text-xs text-slate-500 font-medium">Indeks Pembangunan Manusia</span>
-                <div class="text-xl font-extrabold text-[#082b62] mt-1">70,82 (Tinggi)</div>
-                <span class="text-[11px] text-blue-600 font-medium mt-1 inline-block">Umur Harapan Hidup: 72,15 th</span>
-              </div>
-              <div class="rounded-xl bg-white p-4 border border-blue-100/60 shadow-xs">
-                <span class="text-xs text-slate-500 font-medium">Pertumbuhan Ekonomi</span>
-                <div class="text-xl font-extrabold text-[#082b62] mt-1">5,15%</div>
-                <span class="text-[11px] text-blue-600 font-medium mt-1 inline-block">PDRB ADHB: Rp 92,45 Triliun</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Struktur Bab Publikasi -->
-          <div>
-            <h3 class="text-base font-extrabold text-[#082b62] mb-3 flex items-center gap-2">
-              <i data-lucide="list-ordered" class="h-4 w-4 text-blue-600"></i>
-              <span>Struktur & Sistematika Isi Buku</span>
-            </h3>
-            <div class="grid gap-2 text-xs text-slate-700">
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">1</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab I: Geografi dan Iklim</div>
-                  <div class="text-slate-500">Letak astronomis, batas wilayah administrasi, topografi, dan curah hujan.</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">2</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab II: Pemerintahan & Tata Kelola Wilayah</div>
-                  <div class="text-slate-500">Jumlah desa, kelurahan, aparatur pemerintahan, dan keuangan daerah.</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">3</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab III: Kependudukan & Ketenagakerjaan</div>
-                  <div class="text-slate-500">Piramida penduduk, rasio jenis kelamin, angkatan kerja, dan tingkat pengangguran.</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">4</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab IV: Sosial dan Kesejahteraan Rakyat</div>
-                  <div class="text-slate-500">Pendidikan formal, fasilitas kesehatan, jaminan sosial, dan kemiskinan.</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">5</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab V: Pertanian, Perkebunan & Perikanan</div>
-                  <div class="text-slate-500">Produksi padi, palawija, kopi, tembakau, dan komoditas peternakan.</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">6</span>
-                <div>
-                  <div class="font-bold text-slate-800">Bab VI: Perdagangan, Industri & Ekonomi Daerah</div>
-                  <div class="text-slate-500">PDRB, transaksi UMKM, pasar rakyat, dan indikator harga konsumen.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-8 pt-6 border-t border-slate-200 flex justify-end">
-            <button 
-              type="button" 
-              onclick="switchReaderTab('pdf')" 
-              class="inline-flex items-center gap-2 rounded-xl bg-[#082b62] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-900 transition"
-            >
-              <i data-lucide="file-text" class="h-4 w-4"></i>
-              <span>Kembali ke Dokumen Lengkap PDF</span>
-            </button>
-          </div>
-        </div>
-
-      </div>
+</div>
 
       <!-- SIDEBAR METADATA & RELATED (Col 4/12) -->
       <div class="lg:col-span-4 flex flex-col gap-6">
@@ -378,6 +355,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
   function switchReaderTab(tab) {
     const btnPdf = document.getElementById('btnTabPdf');
@@ -392,6 +370,7 @@
       btnPdf.classList.remove('text-slate-300');
       btnOverview.classList.remove('bg-blue-600', 'text-white', 'font-bold', 'shadow-xs');
       btnOverview.classList.add('text-slate-300');
+      window.dispatchEvent(new Event('reader:tab-pdf-shown'));
     } else {
       tabPdf.classList.add('hidden');
       tabOverview.classList.remove('hidden');
@@ -404,19 +383,324 @@
 
   function toggleReaderFullscreen() {
     const area = document.getElementById('readerMainArea');
-    if (!document.fullscreenElement) {
+    const isCssFs = area.classList.contains('is-reader-fullscreen');
+
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && !isCssFs) {
       if (area.requestFullscreen) {
-        area.requestFullscreen();
+        area.requestFullscreen().catch(() => {
+          area.classList.add('is-reader-fullscreen');
+          document.body.style.overflow = 'hidden';
+          window.dispatchEvent(new Event('reader:fullscreen-changed'));
+        });
       } else if (area.webkitRequestFullscreen) {
         area.webkitRequestFullscreen();
-      } else if (area.msRequestFullscreen) {
-        area.msRequestFullscreen();
+      } else {
+        area.classList.add('is-reader-fullscreen');
+        document.body.style.overflow = 'hidden';
+        window.dispatchEvent(new Event('reader:fullscreen-changed'));
       }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
+    } else if (isCssFs) {
+      area.classList.remove('is-reader-fullscreen');
+      document.body.style.overflow = '';
+      window.dispatchEvent(new Event('reader:fullscreen-changed'));
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
     }
   }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const pdfUrl = @json($book->pdf_url);
+    const mobileViewer = document.getElementById('mobilePdfViewer');
+    const mobileFallback = document.getElementById('mobilePdfFallback');
+    const desktopViewer = document.getElementById('desktopPdfViewer');
+    const scrollArea = document.getElementById('mobilePdfScrollArea');
+    const pagesContainer = document.getElementById('mobilePdfPages');
+    const pageInfo = document.getElementById('mobilePdfPageInfo');
+    const zoomInBtn = document.getElementById('mobileZoomIn');
+    const zoomOutBtn = document.getElementById('mobileZoomOut');
+    const zoomLabel = document.getElementById('mobileZoomLabel');
+    const exitCssFsBtn = document.getElementById('btnExitCssFullscreen');
+    const readerMainArea = document.getElementById('readerMainArea');
+
+    let pdfDoc = null;
+    let zoomMultiplier = 1;
+    let currentActivePage = 1;
+    let mobileInitialized = false;
+    let mobileFailed = false;
+    let observer = null;
+    let lastScrollWidth = 0;
+    const renderedPages = new Map();
+
+    const shouldUseMobileViewer = () => {
+      const isMobileOrTabletUA =
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+
+      return window.matchMedia('(max-width: 1023px)').matches || isMobileOrTabletUA;
+    };
+
+    const getAvailableWidth = () => {
+      const style = window.getComputedStyle(scrollArea);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const rawWidth = scrollArea.clientWidth > 0
+        ? scrollArea.clientWidth - padX
+        : (readerMainArea.clientWidth || window.innerWidth - 32) - padX;
+
+      return Math.max(Math.floor(rawWidth), 220);
+    };
+
+    const syncHorizontalOverflow = () => {
+      if (zoomMultiplier > 1) {
+        scrollArea.classList.remove('overflow-x-hidden');
+        scrollArea.classList.add('overflow-x-auto');
+      } else {
+        scrollArea.classList.add('overflow-x-hidden');
+        scrollArea.classList.remove('overflow-x-auto');
+      }
+    };
+
+    const syncFullscreenLayout = () => {
+      const isCssFs = readerMainArea.classList.contains('is-reader-fullscreen');
+      if (exitCssFsBtn) {
+        exitCssFsBtn.classList.toggle('hidden', !isCssFs);
+      }
+
+      if (shouldUseMobileViewer() && pdfDoc && scrollArea.clientWidth !== lastScrollWidth) {
+        buildPageSlots(true);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', syncFullscreenLayout);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenLayout);
+    window.addEventListener('reader:fullscreen-changed', syncFullscreenLayout);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && readerMainArea.classList.contains('is-reader-fullscreen')) {
+        readerMainArea.classList.remove('is-reader-fullscreen');
+        document.body.style.overflow = '';
+        syncFullscreenLayout();
+      }
+    });
+
+    const showMobileFallback = () => {
+      mobileFailed = true;
+      mobileViewer.classList.add('hidden');
+      mobileViewer.classList.remove('flex');
+      desktopViewer.classList.add('hidden');
+      mobileFallback.classList.remove('hidden');
+      mobileFallback.classList.add('flex');
+    };
+
+    const updateCurrentPageLabel = () => {
+      if (!pdfDoc) return;
+      const slots = pagesContainer.querySelectorAll('[data-page-number]');
+      const scrollTop = scrollArea.scrollTop + 40;
+      let currentPage = 1;
+
+      slots.forEach((slot) => {
+        if (slot.offsetTop <= scrollTop) {
+          currentPage = Number(slot.dataset.pageNumber);
+        }
+      });
+
+      currentActivePage = currentPage;
+      pageInfo.textContent = `Hal. ${currentPage} / ${pdfDoc.numPages}`;
+    };
+
+    const renderPageIntoSlot = async (pageNum, slot) => {
+      if (!pdfDoc || renderedPages.get(pageNum) === zoomMultiplier) {
+        return;
+      }
+
+      renderedPages.set(pageNum, zoomMultiplier);
+
+      try {
+        const page = await pdfDoc.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const availableWidth = getAvailableWidth();
+        const fitScale = (availableWidth / baseViewport.width) * zoomMultiplier;
+        const viewport = page.getViewport({ scale: fitScale });
+        const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+        const renderWidth = Math.floor(viewport.width);
+        const renderHeight = Math.floor(viewport.height);
+
+        let canvas = slot.querySelector('canvas');
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.className = 'block bg-white shadow-md rounded-sm';
+          slot.innerHTML = '';
+          slot.appendChild(canvas);
+        }
+
+        canvas.width = Math.floor(renderWidth * outputScale);
+        canvas.height = Math.floor(renderHeight * outputScale);
+        canvas.style.width = `${renderWidth}px`;
+        canvas.style.height = `${renderHeight}px`;
+        slot.style.width = `${renderWidth}px`;
+        slot.style.height = `${renderHeight}px`;
+
+        const context = canvas.getContext('2d');
+        context.setTransform(outputScale, 0, 0, outputScale, 0, 0);
+
+        await page.render({
+          canvasContext: context,
+          viewport,
+        }).promise;
+      } catch (err) {
+        renderedPages.delete(pageNum);
+      }
+    };
+
+    const buildPageSlots = async (preservePage = false) => {
+      if (!pdfDoc) return;
+
+      const targetPage = preservePage ? currentActivePage : 1;
+
+      if (observer) {
+        observer.disconnect();
+      }
+      renderedPages.clear();
+      pagesContainer.innerHTML = '';
+      syncHorizontalOverflow();
+
+      const firstPage = await pdfDoc.getPage(1);
+      const firstViewport = firstPage.getViewport({ scale: 1 });
+      const availableWidth = getAvailableWidth();
+      lastScrollWidth = scrollArea.clientWidth;
+      const defaultWidth = Math.floor(availableWidth * zoomMultiplier);
+      const defaultHeight = Math.floor((firstViewport.height / firstViewport.width) * defaultWidth);
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const slot = document.createElement('div');
+        slot.dataset.pageNumber = String(pageNum);
+        slot.className = 'mx-auto bg-slate-700/60 rounded-sm flex items-center justify-center text-xs text-slate-300 shrink-0';
+        slot.style.width = `${defaultWidth}px`;
+        slot.style.height = `${defaultHeight}px`;
+        slot.textContent = `Memuat halaman ${pageNum}...`;
+        pagesContainer.appendChild(slot);
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const pageNum = Number(entry.target.dataset.pageNumber);
+              renderPageIntoSlot(pageNum, entry.target);
+            }
+          });
+        },
+        {
+          root: scrollArea,
+          rootMargin: '400px 0px',
+          threshold: 0.01,
+        }
+      );
+
+      pagesContainer.querySelectorAll('[data-page-number]').forEach((slot) => {
+        observer.observe(slot);
+      });
+
+      if (preservePage && targetPage > 1) {
+        const targetSlot = pagesContainer.querySelector(`[data-page-number="${targetPage}"]`);
+        if (targetSlot) {
+          scrollArea.scrollTop = targetSlot.offsetTop - 8;
+        }
+      }
+
+      updateCurrentPageLabel();
+    };
+
+    const initMobilePdfViewer = async () => {
+      if (mobileInitialized) return;
+      mobileInitialized = true;
+
+      mobileFallback.classList.add('hidden');
+      mobileFallback.classList.remove('flex');
+      mobileViewer.classList.remove('hidden');
+      mobileViewer.classList.add('flex');
+      desktopViewer.classList.add('hidden');
+
+      if (typeof window.pdfjsLib === 'undefined') {
+        showMobileFallback();
+        return;
+      }
+
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      try {
+        pdfDoc = await window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
+        await buildPageSlots(false);
+      } catch (err) {
+        showMobileFallback();
+      }
+    };
+
+    const applyViewerMode = () => {
+      if (shouldUseMobileViewer()) {
+        if (mobileFailed) {
+          showMobileFallback();
+        } else if (!mobileInitialized) {
+          initMobilePdfViewer();
+        } else if (pdfDoc) {
+          mobileFallback.classList.add('hidden');
+          mobileFallback.classList.remove('flex');
+          mobileViewer.classList.remove('hidden');
+          mobileViewer.classList.add('flex');
+          desktopViewer.classList.add('hidden');
+        }
+      } else {
+        mobileFallback.classList.add('hidden');
+        mobileFallback.classList.remove('flex');
+        mobileViewer.classList.add('hidden');
+        mobileViewer.classList.remove('flex');
+        desktopViewer.classList.remove('hidden');
+      }
+    };
+
+    scrollArea.addEventListener('scroll', updateCurrentPageLabel, { passive: true });
+
+    zoomInBtn.addEventListener('click', () => {
+      if (zoomMultiplier >= 2) return;
+      zoomMultiplier = Math.round((zoomMultiplier + 0.25) * 100) / 100;
+      zoomLabel.textContent = `${Math.round(zoomMultiplier * 100)}%`;
+      buildPageSlots(true);
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+      if (zoomMultiplier <= 0.75) return;
+      zoomMultiplier = Math.round((zoomMultiplier - 0.25) * 100) / 100;
+      zoomLabel.textContent = `${Math.round(zoomMultiplier * 100)}%`;
+      buildPageSlots(true);
+    });
+
+    zoomLabel.addEventListener('click', () => {
+      if (zoomMultiplier === 1) return;
+      zoomMultiplier = 1;
+      zoomLabel.textContent = '100%';
+      buildPageSlots(true);
+    });
+
+    window.addEventListener('reader:tab-pdf-shown', () => {
+      applyViewerMode();
+      if (shouldUseMobileViewer() && pdfDoc && scrollArea.clientWidth > 0 && scrollArea.clientWidth !== lastScrollWidth) {
+        buildPageSlots(true);
+      }
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        applyViewerMode();
+        if (shouldUseMobileViewer() && pdfDoc && scrollArea.clientWidth > 0 && scrollArea.clientWidth !== lastScrollWidth) {
+          buildPageSlots(true);
+        }
+      }, 200);
+    });
+
+    applyViewerMode();
+  });
 </script>
 @endpush

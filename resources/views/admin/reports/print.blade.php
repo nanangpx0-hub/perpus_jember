@@ -68,7 +68,7 @@
           SISTEM PERPUSTAKAAN DIGITAL & DISEMINASI INFORMASI STATISTIK DAERAH
         </h2>
         <p class="text-[11px] text-slate-500 mt-1">
-          {{ $libraryAddress }} &bull; Telepon: (0331) 487532 &bull; Website: jemberkab.bps.go.id
+          {{ $libraryAddress }} &bull; Telepon: (62-331) 487642 &bull; Website: jemberkab.bps.go.id
         </p>
       </div>
     </div>

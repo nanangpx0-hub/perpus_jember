@@ -44,8 +44,9 @@ class UserController extends Controller
         $users = $query->latest()->paginate(10)->withQueryString();
 
         $totalUsers = User::count();
-        $adminCount = User::where('role', 'admin')->count();
-        $memberCount = User::where('role', 'user')->count();
+        $adminCount = User::where('role', User::ROLE_ADMIN)->count();
+        $organikCount = User::where('role', User::ROLE_ORGANIK)->count();
+        $memberCount = User::where('role', User::ROLE_USER)->count();
         $activeCount = User::where('status', 'active')->count();
 
         return view('admin.users.index', compact(
@@ -55,6 +56,7 @@ class UserController extends Controller
             'selectedStatus',
             'totalUsers',
             'adminCount',
+            'organikCount',
             'memberCount',
             'activeCount'
         ));
@@ -77,7 +79,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,user'],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK, User::ROLE_USER])],
             'status' => ['required', 'in:active,inactive'],
             'phone' => ['nullable', 'string', 'max:30'],
         ], [
@@ -95,7 +97,7 @@ class UserController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'status' => $validated['status'],
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
         ]);
 
         return redirect()->route('admin.users.index')
@@ -132,7 +134,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
-            'role' => ['required', 'in:admin,user'],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK, User::ROLE_USER])],
             'status' => ['required', 'in:active,inactive'],
             'phone' => ['nullable', 'string', 'max:30'],
         ], [
@@ -155,7 +157,7 @@ class UserController extends Controller
         $user->email = $validated['email'];
         $user->role = $validated['role'];
         $user->status = $validated['status'];
-        $user->phone = $validated['phone'];
+        $user->phone = $validated['phone'] ?? null;
 
         if (! empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);

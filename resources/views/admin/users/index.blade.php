@@ -17,7 +17,7 @@
         </span>
       </div>
       <p class="text-xs text-slate-500 mt-0.5">
-        {{ $adminCount }} Administrator &bull; {{ $memberCount }} Anggota Pembaca &bull; {{ $activeCount }} Akun Aktif
+        {{ $adminCount }} Administrator &bull; {{ $organikCount }} Organik &bull; {{ $memberCount }} Anggota Pembaca &bull; {{ $activeCount }} Akun Aktif
       </p>
     </div>
 
@@ -54,6 +54,7 @@
         >
           <option value="all">Semua Peran (Role)</option>
           <option value="admin" {{ $selectedRole === 'admin' ? 'selected' : '' }}>Administrator</option>
+          <option value="organik" {{ $selectedRole === 'organik' ? 'selected' : '' }}>Organik</option>
           <option value="user" {{ $selectedRole === 'user' ? 'selected' : '' }}>Anggota / Pengguna</option>
         </select>
       </div>
@@ -145,6 +146,11 @@
                   <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-extrabold text-blue-900 border border-blue-200">
                     <i data-lucide="shield" class="h-3 w-3 text-blue-700"></i>
                     Admin
+                  </span>
+                @elseif($u->role === 'organik')
+                  <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900 border border-amber-200">
+                    <i data-lucide="badge-check" class="h-3 w-3 text-amber-700"></i>
+                    Organik
                   </span>
                 @else
                   <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">

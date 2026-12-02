@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Berita;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Contributor;
 use Illuminate\View\View;
 
 class LandingController extends Controller
@@ -17,7 +18,7 @@ class LandingController extends Controller
         $featuredBooks = Book::with('category')
             ->published()
             ->latest()
-            ->take(8)
+            ->take(4)
             ->get();
 
         $categories = Category::withCount([
@@ -38,13 +39,16 @@ class LandingController extends Controller
             ->take(3)
             ->get();
 
+        $contributors = Contributor::orderBy('id')->get();
+
         return view('welcome', compact(
             'featuredBooks',
             'categories',
             'totalBooks',
             'totalCategories',
             'bookRecomended',
-            'latestBeritas'
+            'latestBeritas',
+            'contributors'
         ));
     }
 }

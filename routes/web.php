@@ -7,13 +7,18 @@ use App\Http\Controllers\Admin\BookController as AdminBookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FavoriteController as AdminFavoriteController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\ReadingLogController as AdminReadingLogController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
-use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\ContributorController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Organik\BeritaController as OrganikBeritaController;
+use App\Http\Controllers\Organik\BookController as OrganikBookController;
+use App\Http\Controllers\Organik\DashboardController as OrganikDashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +42,11 @@ Route::get('/baca/{book}', [KatalogController::class, 'baca'])->name('baca.show'
 Route::prefix('berita')->name('berita.')->group(function () {
     Route::get('/', [BeritaController::class, 'index'])->name('index');
     Route::get('/{berita:slug}', [BeritaController::class, 'show'])->name('show');
+});
+
+Route::prefix('feedback')->name('feedback.')->group(function () {
+    Route::get('/', [FeedbackController::class, 'index'])->name('index');
+    Route::post('/', [FeedbackController::class, 'store'])->name('store');
 });
 
 /*
@@ -80,6 +90,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggle_status');
     Route::resource('users', AdminUserController::class);
 
+    // 4. Manajemen contributor
+    Route::resource('contributor', ContributorController::class)->except(['create', 'show', 'edit']);
+
     // 4. Kategori Buku (CRUD)
     Route::resource('categories', AdminCategoryController::class)->except(['create', 'show', 'edit']);
 
@@ -97,8 +110,32 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/reports/export-csv', [AdminReportController::class, 'exportCsv'])->name('reports.export_csv');
     Route::get('/reports/print', [AdminReportController::class, 'printView'])->name('reports.print');
 
-    // 8. Pengaturan
-    Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
-    Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
-    Route::post('/settings/profile', [AdminSettingController::class, 'updateProfile'])->name('settings.update_profile');
+    // 8. Feedback Pengunjung
+    Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
+    Route::patch('/feedback/{feedback}', [AdminFeedbackController::class, 'update'])->name('feedback.update');
+    Route::delete('/feedback/{feedback}', [AdminFeedbackController::class, 'destroy'])->name('feedback.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Organik Authentication & Protected Dashboard Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('organik')->name('organik.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+});
+
+Route::prefix('organik')->name('organik.')->middleware('organik')->group(function () {
+    // 1. Dashboard Organik
+    Route::get('/', [OrganikDashboardController::class, 'index'])->name('entry');
+    Route::get('/dashboard', [OrganikDashboardController::class, 'index'])->name('dashboard');
+
+    // 2. Manajemen Buku (Organik)
+    Route::patch('books/{book}/toggle-status', [OrganikBookController::class, 'toggleStatus'])->name('books.toggle_status');
+    Route::resource('books', OrganikBookController::class);
+
+    // 3. Manajemen Berita & Kegiatan (Organik)
+    Route::patch('berita/{berita}/toggle-status', [OrganikBeritaController::class, 'toggleStatus'])->name('berita.toggle_status');
+    Route::resource('berita', OrganikBeritaController::class)->parameters(['berita' => 'berita']);
 });

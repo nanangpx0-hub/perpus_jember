@@ -68,7 +68,7 @@
         <!-- Email Field -->
         <div>
           <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">
-            Email Administrator
+            Email Pengelola (Admin / Organik)
           </label>
           <div class="relative flex items-center">
             <span class="absolute left-3.5 text-slate-400">

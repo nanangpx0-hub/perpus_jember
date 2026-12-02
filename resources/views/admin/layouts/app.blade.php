@@ -132,6 +132,20 @@
             </span>
           </a>
 
+             <!-- 3. Manajemen Contributor -->
+          <a 
+            href="{{ route('admin.contributor.index') }}" 
+            class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all {{ request()->routeIs('admin.contributor*') ? 'bg-[#1565c0] text-white shadow-md' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}"
+          >
+            <div class="flex items-center gap-3">
+              <i data-lucide="users" class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.contributor*') ? 'text-yellow-300' : 'text-blue-200' }}"></i>
+              <span>Manajemen Contributor</span>
+            </div>
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+              {{ \App\Models\Contributor::count() }}
+            </span>
+          </a>
+
           <!-- 4. Kategori Buku -->
           <a 
             href="{{ route('admin.categories.index') }}" 
@@ -215,17 +229,18 @@
             <span>Laporan & Statistik</span>
           </a>
 
-          <div class="pt-3 px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-blue-300/80">
-            Sistem
-          </div>
-
-          <!-- 8. Pengaturan -->
+          <!-- 8. Feedback Pengunjung -->
           <a 
-            href="{{ route('admin.settings.index') }}" 
-            class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all {{ request()->routeIs('admin.settings*') ? 'bg-[#1565c0] text-white shadow-md' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}"
+            href="{{ route('admin.feedback.index') }}" 
+            class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all {{ request()->routeIs('admin.feedback*') ? 'bg-[#1565c0] text-white shadow-md' : 'text-blue-100 hover:bg-white/10 hover:text-white' }}"
           >
-            <i data-lucide="settings" class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.settings*') ? 'text-yellow-300' : 'text-blue-200' }}"></i>
-            <span>Pengaturan</span>
+            <div class="flex items-center gap-3">
+              <i data-lucide="message-square-heart" class="h-4 w-4 shrink-0 {{ request()->routeIs('admin.feedback*') ? 'text-yellow-300' : 'text-blue-200' }}"></i>
+              <span>Feedback Pengunjung</span>
+            </div>
+            <span class="rounded-full bg-yellow-400/20 text-yellow-300 px-2 py-0.5 text-[10px] font-bold">
+              {{ \App\Models\Feedback::where('status', \App\Models\Feedback::STATUS_UNREAD)->count() }}
+            </span>
           </a>
         </nav>
       </div>
@@ -314,7 +329,7 @@
 
           <!-- Admin Profile Badge -->
           <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-            <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-2 group">
+            <a href="{{ Auth::user() ? route('admin.users.edit', Auth::user()) : route('admin.dashboard') }}" class="flex items-center gap-2 group">
               <img 
                 src="{{ Auth::user() ? Auth::user()->avatar_url : 'https://ui-avatars.com/api/?name=Admin&background=1565c0&color=fff' }}" 
                 alt="Avatar" 
