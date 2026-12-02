@@ -15,7 +15,7 @@
       <span class="text-white font-medium">Daftar Katalog</span>
     </nav>
 
-    <div class="max-w-3xl">
+    <div class="max-w-3xl xl:max-w-4xl">
       <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-blue-200 backdrop-blur-xs mb-3 border border-white/15">
         <i data-lucide="library" class="h-3.5 w-3.5 text-yellow-400"></i>
         <span>DAFTAR KATALOG PERPUSTAKAAN</span>
@@ -206,7 +206,7 @@
   </div>
 
   <!-- Book Items (Grid View) -->
-  <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-7">
     @forelse($books as $book)
       <article class="group flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
         

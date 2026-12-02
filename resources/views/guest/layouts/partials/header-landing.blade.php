@@ -76,7 +76,7 @@
       </a>
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
         <button id="mobile-login-trigger" type="button" class="w-full rounded-lg px-4 py-2.5 text-xs font-bold text-white text-center shadow-xs" style="background: rgb(8, 43, 98);">
-          Masuk Anggota
+          Masuk Pengelola
         </button>
       </div>
     </div>

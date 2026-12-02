@@ -141,9 +141,7 @@ class BookController extends Controller
             ]);
         }
 
-        $recentReads = $book->readingLogs()->with('user')->latest()->take(5)->get();
-
-        return view('admin.books.show', compact('book', 'recentReads'));
+        return view('admin.books.show', compact('book'));
     }
 
     /**

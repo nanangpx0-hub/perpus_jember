@@ -15,12 +15,12 @@ beforeEach(function () {
         ]
     );
 
-    $this->member = User::firstOrCreate(
-        ['email' => 'member_feedback_test@bps.go.id'],
+    $this->organik = User::firstOrCreate(
+        ['email' => 'organik_feedback_test@bps.go.id'],
         [
-            'name' => 'Member Biasa Test',
+            'name' => 'Organik Feedback Test',
             'password' => Hash::make('password123'),
-            'role' => 'user',
+            'role' => User::ROLE_ORGANIK,
             'status' => 'active',
         ]
     );
@@ -84,7 +84,7 @@ test('guest feedback submission validates fields properly', function () {
     $response->assertSessionHasErrors(['name', 'email', 'category', 'rating', 'message']);
 });
 
-test('guest and regular user cannot access admin feedback routes', function () {
+test('guest and non-admin user cannot access admin feedback routes', function () {
     $feedback = Feedback::factory()->create();
 
     $this->get(route('admin.feedback.index'))->assertRedirect(route('admin.login'));
@@ -93,7 +93,7 @@ test('guest and regular user cannot access admin feedback routes', function () {
     ])->assertRedirect(route('admin.login'));
     $this->delete(route('admin.feedback.destroy', $feedback))->assertRedirect(route('admin.login'));
 
-    $this->actingAs($this->member)->get(route('admin.feedback.index'))->assertRedirect(route('admin.login'));
+    $this->actingAs($this->organik)->get(route('admin.feedback.index'))->assertForbidden();
 });
 
 test('admin can view, search, and filter feedback list', function () {

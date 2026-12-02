@@ -46,10 +46,6 @@
               <span class="rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-0.5 border border-amber-200">
                 ORGANIK
               </span>
-            @else
-              <span class="rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-0.5">
-                ANGGOTA
-              </span>
             @endif
           </div>
 

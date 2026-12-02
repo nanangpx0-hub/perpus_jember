@@ -17,8 +17,6 @@ class User extends Authenticatable
 
     public const ROLE_ORGANIK = 'organik';
 
-    public const ROLE_USER = 'user';
-
     /**
      * The attributes that are mass assignable.
      *

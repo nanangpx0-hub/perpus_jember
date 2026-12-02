@@ -16,7 +16,7 @@
     </nav>
 
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div class="max-w-2xl">
+      <div class="max-w-2xl xl:max-w-3xl">
         <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-blue-200 backdrop-blur-xs mb-3 border border-white/15">
           <i data-lucide="newspaper" class="h-3.5 w-3.5 text-yellow-400"></i>
           <span>KABAR & AGENDA KEGIATAN RESMI</span>
@@ -195,7 +195,7 @@
       </div>
 
       <!-- Responsive Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
         @forelse($berita as $item)
           <article class="group flex flex-col rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
             <!-- Thumbnail Image -->

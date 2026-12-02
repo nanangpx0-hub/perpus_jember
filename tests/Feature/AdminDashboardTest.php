@@ -108,17 +108,39 @@ test('admin can create, view, edit and delete books', function () {
 
 test('admin can manage users and toggle status', function () {
     $newUser = User::create([
-        'name' => 'Member Test',
-        'email' => 'member_test@example.com',
+        'name' => 'Organik Test',
+        'email' => 'organik_test@example.com',
         'password' => Hash::make('password123'),
-        'role' => 'user',
+        'role' => User::ROLE_ORGANIK,
         'status' => 'active',
     ]);
 
     // View users list
     $response = $this->actingAs($this->admin)->get(route('admin.users.index'));
     $response->assertStatus(200);
-    $response->assertSee('Member Test');
+    $response->assertSee('Organik Test');
+    $response->assertDontSee('Anggota Pembaca');
+    $response->assertDontSee('Anggota / Pengguna');
+
+    // Create & edit forms no longer offer user/member role and reject 'user' role
+    $this->actingAs($this->admin)->get(route('admin.users.create'))
+        ->assertStatus(200)
+        ->assertDontSee('Anggota / Pembaca (User)');
+
+    $this->actingAs($this->admin)->post(route('admin.users.store'), [
+        'name' => 'Invalid Role User',
+        'email' => 'invalid_role@example.com',
+        'password' => 'password123',
+        'role' => 'user',
+        'status' => 'active',
+    ])->assertSessionHasErrors('role');
+
+    $this->actingAs($this->admin)->put(route('admin.users.update', $newUser), [
+        'name' => 'Organik Test',
+        'email' => 'organik_test@example.com',
+        'role' => 'user',
+        'status' => 'active',
+    ])->assertSessionHasErrors('role');
 
     // Toggle status to inactive
     $toggleResponse = $this->actingAs($this->admin)->post(route('admin.users.toggle_status', $newUser));

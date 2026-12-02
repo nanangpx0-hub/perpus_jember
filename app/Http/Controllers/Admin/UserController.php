@@ -22,7 +22,8 @@ class UserController extends Controller
         $selectedRole = $request->query('role');
         $selectedStatus = $request->query('status');
 
-        $query = User::withCount('readingLogs');
+        $query = User::withCount('readingLogs')
+            ->whereIn('role', [User::ROLE_ADMIN, User::ROLE_ORGANIK]);
 
         if (! empty($search)) {
             $term = trim($search);
@@ -43,11 +44,12 @@ class UserController extends Controller
 
         $users = $query->latest()->paginate(10)->withQueryString();
 
-        $totalUsers = User::count();
+        $totalUsers = User::whereIn('role', [User::ROLE_ADMIN, User::ROLE_ORGANIK])->count();
         $adminCount = User::where('role', User::ROLE_ADMIN)->count();
         $organikCount = User::where('role', User::ROLE_ORGANIK)->count();
-        $memberCount = User::where('role', User::ROLE_USER)->count();
-        $activeCount = User::where('status', 'active')->count();
+        $activeCount = User::whereIn('role', [User::ROLE_ADMIN, User::ROLE_ORGANIK])
+            ->where('status', 'active')
+            ->count();
 
         return view('admin.users.index', compact(
             'users',
@@ -57,7 +59,6 @@ class UserController extends Controller
             'totalUsers',
             'adminCount',
             'organikCount',
-            'memberCount',
             'activeCount'
         ));
     }
@@ -79,7 +80,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK, User::ROLE_USER])],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK])],
             'status' => ['required', 'in:active,inactive'],
             'phone' => ['nullable', 'string', 'max:30'],
         ], [
@@ -134,7 +135,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK, User::ROLE_USER])],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_ORGANIK])],
             'status' => ['required', 'in:active,inactive'],
             'phone' => ['nullable', 'string', 'max:30'],
         ], [

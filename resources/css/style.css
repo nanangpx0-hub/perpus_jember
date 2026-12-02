@@ -30,8 +30,20 @@ body {
 }
 
 .site-width {
-    width: min(1160px, calc(100% - 40px));
+    width: min(1680px, calc(100% - 48px));
     margin: 0 auto;
+}
+
+@media (min-width: 1280px) {
+    .site-width {
+        width: min(1680px, calc(100% - 80px));
+    }
+}
+
+@media (min-width: 1536px) {
+    .site-width {
+        width: min(1720px, calc(100% - 112px));
+    }
 }
 
 .glass-header {
@@ -266,7 +278,7 @@ body {
 
 @media (max-width: 760px) {
     .site-width {
-        width: min(100% - 28px, 1160px);
+        width: calc(100% - 28px);
     }
 
     .hero-art {

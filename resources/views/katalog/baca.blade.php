@@ -87,7 +87,7 @@
           </span>
           <span class="text-xs text-slate-400">Tahun {{ $book->published_year }}</span>
         </div>
-        <h1 class="text-sm md:text-base font-bold text-white truncate max-w-md md:max-w-xl">
+        <h1 class="text-sm md:text-base font-bold text-white truncate max-w-md md:max-w-xl xl:max-w-3xl">
           {{ $book->name }}
         </h1>
       </div>
@@ -141,8 +141,8 @@
     <!-- Grid Reader Shell -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
-      <!-- MAIN READER CONTAINER (Col 8/12) -->
-      <div id="readerMainArea" class="lg:col-span-8 flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+      <!-- MAIN READER CONTAINER (Col 8/12 on lg, 9/12 on xl) -->
+      <div id="readerMainArea" class="lg:col-span-8 xl:col-span-9 flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
         
         <!-- Reader PDF Tab -->
         <div id="tabPdfContent" class="w-full flex flex-col">
@@ -227,8 +227,8 @@
         </div>
 </div>
 
-      <!-- SIDEBAR METADATA & RELATED (Col 4/12) -->
-      <div class="lg:col-span-4 flex flex-col gap-6">
+      <!-- SIDEBAR METADATA & RELATED (Col 4/12 on lg, 3/12 on xl) -->
+      <div class="lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
         
         <!-- Book Information Card -->
         <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-xs">

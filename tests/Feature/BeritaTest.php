@@ -18,12 +18,12 @@ beforeEach(function () {
         ]
     );
 
-    $this->member = User::firstOrCreate(
-        ['email' => 'member_test_berita@bps.go.id'],
+    $this->organik = User::firstOrCreate(
+        ['email' => 'organik_test_berita@bps.go.id'],
         [
-            'name' => 'Anggota Biasa Test',
+            'name' => 'Organik Berita Test',
             'password' => Hash::make('password123'),
-            'role' => 'user',
+            'role' => User::ROLE_ORGANIK,
             'status' => 'active',
         ]
     );
@@ -170,13 +170,13 @@ test('guest and non-admin user cannot access admin berita or category management
     $this->post(route('admin.berita.store'), [])->assertRedirect(route('admin.login'));
     $this->get(route('admin.berita-categories.index'))->assertRedirect(route('admin.login'));
 
-    $this->actingAs($this->member)
+    $this->actingAs($this->organik)
         ->get(route('admin.berita.index'))
-        ->assertRedirect(route('admin.login'));
+        ->assertForbidden();
 
-    $this->actingAs($this->member)
+    $this->actingAs($this->organik)
         ->post(route('admin.berita-categories.store'), ['name' => 'Unauthorized'])
-        ->assertRedirect(route('admin.login'));
+        ->assertForbidden();
 });
 
 test('admin can view index with search, category, and status filters', function () {

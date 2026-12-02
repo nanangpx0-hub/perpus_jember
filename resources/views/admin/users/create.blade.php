@@ -2,7 +2,7 @@
 
 @section('title', 'Tambah Pengguna Baru')
 @section('header_title', 'Tambah Pengguna Baru')
-@section('header_subtitle', 'Daftarkan administrator baru atau anggota pembaca perpustakaan.')
+@section('header_subtitle', 'Daftarkan administrator atau staf organik baru perpustakaan.')
 
 @section('content')
 <div class="max-w-2xl mx-auto">
@@ -109,8 +109,7 @@
             required 
             class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 px-3 text-xs font-medium text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none"
           >
-            <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>Anggota / Pembaca (User)</option>
-            <option value="organik" {{ old('role') === 'organik' ? 'selected' : '' }}>Organik (Pengelola Buku &amp; Berita)</option>
+            <option value="organik" {{ old('role', 'organik') === 'organik' ? 'selected' : '' }}>Organik (Pengelola Buku &amp; Berita)</option>
             <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator (Akses Dashboard)</option>
           </select>
           @error('role')

@@ -51,14 +51,8 @@ class AdminDashboardSeeder extends Seeder
             ]
         );
 
-        // 3. Regular Users / Members
+        // 3. Staff Users (Admin & Organik)
         $usersData = [
-            ['name' => 'Ahmad Fauzi', 'email' => 'fauzi@unej.ac.id', 'role' => 'user', 'status' => 'active', 'phone' => '082143556789'],
-            ['name' => 'Siti Nurhaliza', 'email' => 'siti.nur@polije.ac.id', 'role' => 'user', 'status' => 'active', 'phone' => '081333445566'],
-            ['name' => 'Bambang Supriyanto', 'email' => 'bambang.s@pemkabjember.go.id', 'role' => 'user', 'status' => 'active', 'phone' => '085234567812'],
-            ['name' => 'Dewi Lestari', 'email' => 'dewi.lestari@gmail.com', 'role' => 'user', 'status' => 'active', 'phone' => '087856341290'],
-            ['name' => 'Rian Hidayat', 'email' => 'rian.hidayat@student.ub.ac.id', 'role' => 'user', 'status' => 'active', 'phone' => '089678432101'],
-            ['name' => 'Putri Ayu Wulandari', 'email' => 'putri.ayu@gmail.com', 'role' => 'user', 'status' => 'inactive', 'phone' => '081290876543'],
             ['name' => 'Hendra Setiawan', 'email' => 'hendra.st@bps.go.id', 'role' => 'admin', 'status' => 'active', 'phone' => '081398765432'],
             ['name' => 'Staf Organik BPS', 'email' => 'organik@bps.go.id', 'role' => 'organik', 'status' => 'active', 'phone' => '081355667788'],
         ];
@@ -114,18 +108,19 @@ class AdminDashboardSeeder extends Seeder
                 'Melihat Grafik Pertumbuhan',
             ];
 
-            // Generate logs across the past 30 days
+            // Generate logs across the past 30 days (staff & public guests)
             for ($i = 0; $i < 65; $i++) {
                 $randomBook = $books->random();
-                $randomUser = $createdUsers[array_rand($createdUsers)];
+                $isGuest = $i % 3 !== 0;
+                $randomUser = $isGuest ? null : $createdUsers[array_rand($createdUsers)];
                 $daysAgo = rand(0, 29);
                 $hoursAgo = rand(1, 23);
                 $logTime = $now->copy()->subDays($daysAgo)->subHours($hoursAgo);
 
                 ReadingLog::create([
-                    'user_id' => $randomUser->id,
+                    'user_id' => $randomUser?->id,
                     'book_id' => $randomBook->id,
-                    'user_name' => $randomUser->name,
+                    'user_name' => $randomUser ? $randomUser->name : 'Pengunjung Digital',
                     'ip_address' => '192.168.1.'.rand(10, 220),
                     'read_duration_minutes' => rand(3, 45),
                     'activity_note' => $activities[array_rand($activities)],

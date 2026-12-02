@@ -139,43 +139,6 @@
     </div>
   </div>
 
-  <!-- Recent Reads on this Book -->
-  <div class="rounded-2xl bg-white p-6 border border-slate-200/90 shadow-xs">
-    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-      <div>
-        <h3 class="text-sm font-extrabold text-[#082b62]">Aktivitas Pembaca Terkini Buku Ini</h3>
-        <p class="text-xs text-slate-400">Daftar pengguna yang baru-baru ini mengakses atau membaca publikasi ini.</p>
-      </div>
-      <a href="{{ route('admin.reading_logs.index', ['book_id' => $book->id]) }}" class="text-xs font-bold text-[#1565c0] hover:underline">
-        Lihat Semua Log Buku Ini &rarr;
-      </a>
-    </div>
-
-    <div class="divide-y divide-slate-100 text-xs">
-      @forelse($recentReads as $log)
-        <div class="py-3 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-blue-700 font-bold text-xs">
-              {{ substr($log->user ? $log->user->name : ($log->user_name ?: 'P'), 0, 1) }}
-            </div>
-            <div>
-              <p class="font-bold text-slate-800">
-                {{ $log->user ? $log->user->name : ($log->user_name ?: 'Pengunjung') }}
-              </p>
-              <p class="text-[11px] text-slate-400">{{ $log->activity_note }} &bull; {{ $log->read_duration_minutes }} menit</p>
-            </div>
-          </div>
-          <span class="text-slate-400 text-[11px] whitespace-nowrap">
-            {{ $log->created_at->diffForHumans() }}
-          </span>
-        </div>
-      @empty
-        <div class="py-6 text-center text-xs text-slate-400">
-          Belum ada riwayat pembaca khusus untuk publikasi ini.
-        </div>
-      @endforelse
-    </div>
-  </div>
 
 </div>
 @endsection

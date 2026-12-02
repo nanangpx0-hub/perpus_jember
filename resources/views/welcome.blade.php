@@ -26,7 +26,7 @@
         Akses Publikasi Statistik Resmi & Terpercaya
       </h1>
 
-      <p class="mt-4 max-w-xl text-sm md:text-base text-blue-50 leading-relaxed font-normal">
+      <p class="mt-4 max-w-xl xl:max-w-2xl text-sm md:text-base text-blue-50 leading-relaxed font-normal">
         Temukan data agregat, publikasi kecamatan dalam angka, indikator ekonomi regional (PDRB), kependudukan, serta buku statistik resmi Kabupaten Jember secara lengkap dan mudah dibaca.
       </p>
 
@@ -49,7 +49,7 @@
       </div>
 
       <!-- Quick Metrics -->
-      <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg border-t border-white/20 pt-6">
+      <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg xl:max-w-xl border-t border-white/20 pt-6">
         <div>
           <div class="text-2xl sm:text-3xl font-black text-white">{{ $totalBooks }}</div>
           <div class="text-xs text-blue-200 mt-0.5">Buku Publikasi</div>
@@ -152,7 +152,7 @@
     </div>
 
     <!-- Category Grid -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 xl:gap-4">
       <!-- All Categories Card -->
       <a 
         href="{{ route('katalog.index') }}" 
@@ -177,7 +177,7 @@
           <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 group-hover:scale-110 transition">
             <i data-lucide="{{ $icon }}" class="h-6 w-6"></i>
           </span>
-          <span class="mt-3 block text-sm font-bold text-slate-800 group-hover:text-blue-700 transition truncate max-w-[150px]">
+          <span class="mt-3 block text-sm font-bold text-slate-800 group-hover:text-blue-700 transition truncate w-full px-1">
             {{ $cat->name }}
           </span>
           <span class="mt-0.5 block text-[11px] text-slate-500">{{ $cat->books_count }} Buku</span>
@@ -207,7 +207,7 @@
     </div>
 
     <!-- Books Grid -->
-    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-7">
       @foreach($featuredBooks as $book)
         <article class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
           
@@ -294,9 +294,9 @@
     </div>
 
     <!-- CTA Section to Full Catalog -->
-    <div class="mt-12 text-center">
-      <div class="inline-flex flex-col sm:flex-row items-center gap-4 rounded-3xl bg-blue-50/80 border border-blue-200/60 p-6 md:p-8">
-        <div class="text-left">
+    <div class="mt-12">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-3xl bg-blue-50/80 border border-blue-200/60 p-6 md:p-8">
+        <div class="text-center sm:text-left">
           <h3 class="text-lg font-black text-[#082b62]">Ingin melihat seluruh publikasi statistik lainnya?</h3>
           <p class="text-xs md:text-sm text-slate-600 mt-1">Gunakan filter kategori lengkap, pencarian tahun terbit, dan urutan buku pada Daftar Katalog.</p>
         </div>
@@ -326,7 +326,7 @@
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-[#082b62]">
           Berita & Kegiatan Statistik Terkini
         </h2>
-        <p class="text-xs md:text-sm text-slate-600 mt-1 max-w-xl">
+        <p class="text-xs md:text-sm text-slate-600 mt-1 max-w-xl xl:max-w-2xl">
           Pantau liputan rilis data, sosialisasi survei & sensus, edukasi literasi statistik, serta kegiatan kedinasan BPS Kabupaten Jember.
         </p>
       </div>
@@ -341,7 +341,7 @@
     </div>
 
     <!-- Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 xl:gap-7">
       @foreach($latestBeritas as $beritaItem)
         <article class="group flex flex-col rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
           <a href="{{ route('berita.show', $beritaItem) }}" class="relative aspect-video w-full overflow-hidden bg-slate-100 block">
@@ -413,7 +413,7 @@
       <!-- Decorative circle -->
       <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
 
-      <div class="max-w-3xl relative z-10">
+      <div class="max-w-3xl xl:max-w-4xl 2xl:max-w-5xl relative z-10">
         <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-yellow-300 mb-3 border border-white/15">
           <i data-lucide="building-2" class="h-3.5 w-3.5"></i>
           <span>TENTANG BPS KABUPATEN JEMBER</span>

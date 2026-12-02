@@ -1,8 +1,8 @@
 @extends('admin.layouts.app')
 
 @section('title', 'Manajemen User')
-@section('header_title', 'Manajemen Pengguna & Anggota')
-@section('header_subtitle', 'Kelola akun administrator, staf perpustakaan, dan anggota pembaca digital.')
+@section('header_title', 'Manajemen Pengguna')
+@section('header_subtitle', 'Kelola akun administrator dan staf organik perpustakaan digital.')
 
 @section('content')
 <div class="space-y-6">
@@ -17,7 +17,7 @@
         </span>
       </div>
       <p class="text-xs text-slate-500 mt-0.5">
-        {{ $adminCount }} Administrator &bull; {{ $organikCount }} Organik &bull; {{ $memberCount }} Anggota Pembaca &bull; {{ $activeCount }} Akun Aktif
+        {{ $adminCount }} Administrator &bull; {{ $organikCount }} Organik &bull; {{ $activeCount }} Akun Aktif
       </p>
     </div>
 
@@ -55,7 +55,6 @@
           <option value="all">Semua Peran (Role)</option>
           <option value="admin" {{ $selectedRole === 'admin' ? 'selected' : '' }}>Administrator</option>
           <option value="organik" {{ $selectedRole === 'organik' ? 'selected' : '' }}>Organik</option>
-          <option value="user" {{ $selectedRole === 'user' ? 'selected' : '' }}>Anggota / Pengguna</option>
         </select>
       </div>
 
@@ -151,11 +150,6 @@
                   <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900 border border-amber-200">
                     <i data-lucide="badge-check" class="h-3 w-3 text-amber-700"></i>
                     Organik
-                  </span>
-                @else
-                  <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
-                    <i data-lucide="user" class="h-3 w-3 text-slate-500"></i>
-                    Anggota
                   </span>
                 @endif
               </td>

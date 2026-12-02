@@ -41,16 +41,6 @@ beforeEach(function () {
         ]
     );
 
-    $this->member = User::firstOrCreate(
-        ['email' => 'user_biasa@bps.go.id'],
-        [
-            'name' => 'User Biasa',
-            'password' => Hash::make('password123'),
-            'role' => User::ROLE_USER,
-            'status' => 'active',
-        ]
-    );
-
     $this->bookCategory = Category::firstOrCreate(
         ['name' => 'Ekonomi & PDRB Uji'],
         ['slug' => 'ekonomi-pdrb-uji', 'icon' => 'trending-up']
@@ -120,19 +110,45 @@ test('organik logs in and redirects to organik dashboard and can log out', funct
     $this->assertGuest();
 });
 
-test('regular user cannot log into admin or organik portal and cannot access dashboards', function () {
-    $loginResponse = $this->post(route('admin.login.submit'), [
-        'email' => $this->member->email,
-        'password' => 'password123',
+test('user role is removed and guests can access all public features without login', function () {
+    expect(defined(User::class.'::ROLE_USER'))->toBeFalse();
+
+    $publishedBook = Book::create([
+        'file_cover' => 'assets/images/cover-buku1.jpg',
+        'file_books' => 'assets/file/pdf/file1.pdf',
+        'name' => 'Publikasi Terbuka Untuk Pengunjung',
+        'published_year' => 2026,
+        'describe' => 'Publikasi yang dapat dibaca langsung oleh guest tanpa login.',
+        'category_id' => $this->bookCategory->id,
+        'status' => Book::STATUS_PUBLISHED,
+        'created_by' => $this->admin->id,
     ]);
 
-    $loginResponse->assertSessionHasErrors('email');
-    $this->assertGuest();
+    $publishedBerita = Berita::create([
+        'nama_kegiatan' => 'Berita Terbuka Untuk Pengunjung',
+        'berita_category_id' => $this->beritaCategory->id,
+        'tanggal_kegiatan' => '2026-09-01',
+        'narasi' => '<p>Berita publik tanpa login.</p>',
+        'status' => Berita::STATUS_PUBLISHED,
+        'user_id' => $this->admin->id,
+    ]);
 
-    $this->actingAs($this->member)->get(route('organik.dashboard'))->assertForbidden();
-    $this->actingAs($this->member)->get(route('organik.books.index'))->assertForbidden();
-    $this->actingAs($this->member)->get(route('organik.berita.index'))->assertForbidden();
-    $this->actingAs($this->member)->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+    $this->get(route('home'))
+        ->assertStatus(200)
+        ->assertDontSee('Masuk Anggota');
+
+    $this->get(route('katalog.index'))->assertStatus(200)->assertSee($publishedBook->name);
+    $this->get(route('katalog.show', $publishedBook))->assertStatus(200)->assertSee($publishedBook->name);
+    $this->get(route('katalog.baca', $publishedBook))->assertStatus(200)->assertSee($publishedBook->name);
+    $this->get(route('berita.index'))->assertStatus(200)->assertSee($publishedBerita->nama_kegiatan);
+    $this->get(route('berita.show', $publishedBerita))->assertStatus(200)->assertSee($publishedBerita->nama_kegiatan);
+    $this->get(route('feedback.index'))->assertStatus(200);
+
+    // Unauthenticated guest is redirected when accessing protected admin or organik routes
+    $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+    $this->get(route('organik.dashboard'))->assertRedirect(route('admin.login'));
+    $this->get(route('organik.books.index'))->assertRedirect(route('admin.login'));
+    $this->get(route('organik.berita.index'))->assertRedirect(route('admin.login'));
 });
 
 test('organik cannot access any admin routes and admin cannot access organik dashboard', function () {
