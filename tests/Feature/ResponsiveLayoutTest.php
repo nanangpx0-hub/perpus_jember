@@ -19,6 +19,8 @@ test('compiled css defines mobile-first site-width without invalid min arithmeti
         ->toContain('@media(min-width:1024px){.site-width{width:calc(100% - 64px);max-width:1280px}}')
         ->toContain('@media(min-width:1280px){.site-width{width:calc(100% - 80px);max-width:1440px}}')
         ->toContain('@media(min-width:1536px){.site-width{width:calc(100% - 112px);max-width:1720px}}')
+        ->toContain('@media(min-width:1920px){.site-width{width:calc(100% - 160px);max-width:1760px}}')
+        ->toContain('@media(min-width:2560px){.site-width{width:calc(100% - 240px);max-width:2000px}}')
         ->not->toContain('min(1720px,100% - 112px)');
 });
 

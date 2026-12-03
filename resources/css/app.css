@@ -46,4 +46,20 @@
             max-width: 1720px;
         }
     }
+         /* Desktop layar besar */
+    @media (min-width: 1920px) {
+        .site-width {
+            width: calc(100% - 160px);
+            max-width: 1760px;
+        }
+    }
+
+    /* Monitor ultrawide */
+    @media (min-width: 2560px) {
+        .site-width {
+            width: calc(100% - 240px);
+            max-width: 2000px;
+        }
+    }
 }
+
