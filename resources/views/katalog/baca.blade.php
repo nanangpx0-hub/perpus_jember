@@ -87,7 +87,7 @@
           </span>
           <span class="text-xs text-slate-400">Tahun {{ $book->published_year }}</span>
         </div>
-        <h1 class="text-sm md:text-base font-bold text-white truncate max-w-md md:max-w-xl xl:max-w-3xl">
+        <h1 class="text-sm md:text-base font-bold text-white truncate max-w-md md:max-w-xl xl:max-w-3xl 2xl:max-w-4xl">
           {{ $book->name }}
         </h1>
       </div>

@@ -23,7 +23,7 @@
         </a>
       @endif
       <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-blue-300/60"></i>
-      <span class="text-white font-medium truncate max-w-xs sm:max-w-md xl:max-w-xl">{{ $berita->nama_kegiatan }}</span>
+      <span class="text-white font-medium truncate max-w-xs sm:max-w-md xl:max-w-xl 2xl:max-w-2xl">{{ $berita->nama_kegiatan }}</span>
     </nav>
 
     <div class="max-w-4xl xl:max-w-5xl">

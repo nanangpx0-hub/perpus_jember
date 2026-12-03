@@ -6,7 +6,7 @@
 <!-- Hero Section -->
 <section id="beranda" class="relative pt-10 pb-16 md:pt-16 md:pb-24 overflow-hidden">
   <!-- Blue background illustration -->
-  <div class="absolute inset-0 -z-10 h-[560px] w-full">
+  <div class="absolute inset-x-0 top-0 -z-10 h-[560px] w-full">
     <img 
       src="{{ asset('assets/images/bg-biru.svg') }}" 
       alt="Background Perpustakaan BPS" 
@@ -26,7 +26,7 @@
         Akses Publikasi Statistik Resmi & Terpercaya
       </h1>
 
-      <p class="mt-4 max-w-xl xl:max-w-2xl text-sm md:text-base text-blue-50 leading-relaxed font-normal">
+      <p class="mt-4 max-w-xl xl:max-w-2xl 2xl:max-w-3xl text-sm md:text-base text-blue-50 leading-relaxed font-normal">
         Temukan data agregat, publikasi kecamatan dalam angka, indikator ekonomi regional (PDRB), kependudukan, serta buku statistik resmi Kabupaten Jember secara lengkap dan mudah dibaca.
       </p>
 
@@ -49,7 +49,7 @@
       </div>
 
       <!-- Quick Metrics -->
-      <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg xl:max-w-xl border-t border-white/20 pt-6">
+      <div class="mt-10 grid grid-cols-3 gap-4 max-w-lg xl:max-w-xl 2xl:max-w-2xl border-t border-white/20 pt-6">
         <div>
           <div class="text-2xl sm:text-3xl font-black text-white">{{ $totalBooks }}</div>
           <div class="text-xs text-blue-200 mt-0.5">Buku Publikasi</div>
@@ -326,7 +326,7 @@
         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-[#082b62]">
           Berita & Kegiatan Statistik Terkini
         </h2>
-        <p class="text-xs md:text-sm text-slate-600 mt-1 max-w-xl xl:max-w-2xl">
+        <p class="text-xs md:text-sm text-slate-600 mt-1 max-w-xl xl:max-w-2xl 2xl:max-w-3xl">
           Pantau liputan rilis data, sosialisasi survei & sensus, edukasi literasi statistik, serta kegiatan kedinasan BPS Kabupaten Jember.
         </p>
       </div>
@@ -460,13 +460,13 @@
         <span>TIM PENGEMBANG &amp; KONTRIBUTOR</span>
       </div>
       <h2 class="text-2xl font-extrabold text-[#082b62] tracking-tight">Contributor</h2>
-      <p class="mt-1 text-xs md:text-sm text-slate-500 max-w-2xl mx-auto">Berkontribusi dalam pengembangan dan pengelolaan aplikasi Perpustakaan BPS Kabupaten Jember.</p>
+      <p class="mt-1 text-xs md:text-sm text-slate-500 max-w-2xl 2xl:max-w-3xl mx-auto">Berkontribusi dalam pengembangan dan pengelolaan aplikasi Perpustakaan BPS Kabupaten Jember.</p>
     </div>
 
     <!-- Contributors Grid -->
     <div class="grid grid-cols-3 lg:flex lg:flex-wrap lg:justify-center items-stretch gap-2.5 sm:gap-5 lg:gap-6">
       @foreach($contributors as $contributor)
-        <article class="group flex flex-col w-full lg:w-[220px] rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+        <article class="group flex flex-col w-full lg:w-[220px] 2xl:w-[240px] rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
           <!-- Photo Container -->
           <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-100">
             <img 

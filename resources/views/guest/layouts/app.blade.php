@@ -36,7 +36,7 @@
               <p class="text-[11px] text-blue-200">BPS KABUPATEN JEMBER</p>
             </div>
           </div>
-          <p class="mt-4 max-w-[260px] xl:max-w-xs text-xs leading-5 text-blue-100">
+          <p class="mt-4 max-w-[260px] xl:max-w-xs 2xl:max-w-sm text-xs leading-5 text-blue-100">
             Membuka akses data dan literasi statistik terpercaya untuk mendukung riset, pendidikan, dan pembangunan daerah.
           </p>
         </section>
